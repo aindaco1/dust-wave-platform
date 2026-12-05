@@ -40,6 +40,19 @@ repository contribution rules.
 | `@dustwave/product-video-core` | [Local declarative capture and alpha-video rendering](packages/product-video-core/README.md) | `0.1.0`|
 | `@dustwave/timed-text` | [Transcription, alignment, confidence, editorial, presentation, and chapters](packages/timed-text/README.md) | `0.11.2`|
 
+## Design references
+
+Run `npm run design:references` to open the offline design library. Search by
+project type or visual style, open a guide, and use **+** to collect references
+in a Markdown project brief. For terminal use, try
+`npm run design:references -- search editorial` or
+`npm run design:references -- --help`.
+
+The optional `@dustwave/design-references` module lives in a sibling checkout
+named `dust-wave-design-references`. Set `DUSTWAVE_DESIGN_REFERENCES` to its
+directory when using a different layout. The catalog and captured media belong
+to this development tool and stay outside consumer builds.
+
 ## Desktop and display tooling
 
 [`support/`](support/README.md) shares Foundation-only reviewed-report primitives for iOS 17+ and macOS 13+. [`qt/`](qt/README.md) provides bounded Qt report delivery and a Sparkle bridge.
