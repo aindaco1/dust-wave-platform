@@ -7,6 +7,7 @@
     "packages/*"
   ],
   "scripts": {
+    "design:references": "node tools/design-references.mjs",
     "check": "npm run security:secrets && npm run security:audit && npm test",
     "security:secrets": "node scripts/scan-tracked-secrets.mjs",
     "security:audit": "node scripts/audit-dependencies.mjs",
