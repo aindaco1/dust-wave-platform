@@ -1,6 +1,6 @@
 {
   "name": "@dustwave/test-core",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "type": "module",
   "exports": {
     ".": {
@@ -34,6 +34,10 @@
     "./robots": {
       "types": "./src/robots.d.ts",
       "default": "./src/robots.js"
+    },
+    "./page-metadata": {
+      "types": "./src/page-metadata.d.ts",
+      "default": "./src/page-metadata.js"
     }
   },
   "engines": {

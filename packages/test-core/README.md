@@ -98,3 +98,5 @@ Consumers own viewport sizes, markup, routes, screenshots and assertions.
 ## Canonical sitemap directive
 
 `hasCanonicalSitemap(robotsText, siteBase)` from `./robots` tests for the site's exact `Sitemap: <origin>/sitemap.xml` line. Leading and trailing whitespace on the line are allowed. Missing, commented and suffixed directives return false. This checks the Dust Wave publishing convention. Callers choose their origin and diagnostics.
+
+The optional `page-metadata` entry checks parsed public HTML for a page title and the social metadata required by Store and Pool. It flags a title when a second entity decode is needed to recover the visible page heading.

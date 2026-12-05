@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.66.0 - 2026-12-04
+
+- Test Core 0.7.0 checks rendered titles and required social metadata in Store and Pool builds.
+
 ## 0.65.0 - 2026-12-04
 
 - Worker Core 0.22.0 groups existing UTM media into campaign channels for transaction reporting.
