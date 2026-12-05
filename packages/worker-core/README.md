@@ -4,6 +4,10 @@ Runtime-neutral Worker primitives for consumer adapters. Authentication,
 authorization, telemetry, provider policy, storage, and product behavior remain
 consumer-owned.
 
+## Campaign channels
+
+Use `campaignChannel(medium)` from `@dustwave/worker-core/campaign-channel` to group recorded UTM media. Missing media map to `untagged`, and unrecognized values map to `other`. Each consumer owns its transaction eligibility, monetary units, sorting and labels.
+
 ## Date, time, and timezone behavior
 
 The Worker timezone entry exposes runtime-supported IANA zone discovery,

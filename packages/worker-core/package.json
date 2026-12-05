@@ -1,6 +1,6 @@
 {
   "name": "@dustwave/worker-core",
-  "version": "0.21.0",
+  "version": "0.22.0",
   "type": "module",
   "exports": {
     "./platform-tip": {
@@ -77,6 +77,10 @@
     "./icalendar": {
       "types": "./src/icalendar.d.ts",
       "default": "./src/icalendar.js"
+    },
+    "./campaign-channel": {
+      "types": "./src/campaign-channel.d.ts",
+      "default": "./src/campaign-channel.js"
     }
   },
   "engines": {

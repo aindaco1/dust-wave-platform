@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.65.0 - 2026-12-04
+
+- Worker Core 0.22.0 groups existing UTM media into campaign channels for transaction reporting.
+
 ## 0.64.0 - 2026-11-25
 
 - Worker Core 0.21.0 classifies local event minutes as unique, repeated or missing without selecting a repeated start.
