@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.67.0 - 2026-12-05
+
+- Admin Shell 0.21.0 provides accessible 25, 50, 100 and All controls and localized visible-range counts for admin tables.
+
 ## 0.66.0 - 2026-12-04
 
 - Test Core 0.7.0 checks rendered titles and required social metadata in Store and Pool builds.
