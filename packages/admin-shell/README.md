@@ -296,3 +296,18 @@ A consumer may pass `resetHref` to the Stripe card to link to its reset confirma
 Every upload-mode form submits `storageAccess=uploads`, including the bucket URL step. Credential forms require two unchecked boxes, `privateConfirmed=yes` and `uploadConsent=yes`. The consumer validates its allowed access mode and both confirmations before saving the encrypted credential. The bucket URL step does not authorize credential storage. A legacy form with no `storageAccess` field requests read-only access. An unknown mode or a missing upload consent label in uploads mode throws a `TypeError`.
 
 If creating or clicking a Blob download link fails, the download helper attempts to remove the anchor and revoke its object URL immediately, then propagates the original error.
+
+## Table row controls
+
+Load `@dustwave/admin-shell/table-rows-browser` before the dashboard script.
+`DustWaveAdminShellTableRows.createHeader(document, { key, value, rowsLabel, allLabel, onChange })`
+returns an unstyled header with a count status and a labeled group of pressed-state
+buttons. Use a unique table key per page. The callback receives `"25"`, `"50"`,
+`"100"` or `"all"`. Use `normalizeSize(value)` when reading saved preferences.
+Missing and unsupported values select 25.
+
+Call `updateCount(header.querySelector("[data-table-count]"), { shown, total, formatTotal, formatRange })`
+after filtering, paging or sorting. Supply a localized total formatter and a
+range formatter taking the number shown and the formatted total. Pass a null
+`shown` while loading. `hasMore(shown, total)` tests whether more matching rows
+remain. Each dashboard owns its filters, persistence, cursor requests and CSV scope.
