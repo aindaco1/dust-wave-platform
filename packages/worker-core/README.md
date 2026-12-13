@@ -192,3 +192,11 @@ The `crypto` entry provides standard padded `base64Encode(bytes)` and unpadded `
 `./icalendar` exports `escapeIcsText(value)` for TEXT properties and `foldIcsLine(line)` for a single complete property line. Escaping treats LF, CRLF and bare CR as text newlines. Folding counts UTF-8 octets, including the continuation space, and preserves code points. Pass an unfolded line without a terminator. The caller joins lines with CRLF and chooses the event fields, timestamps and method.
 
 `classifyLocalTime(date, time, timeZone)` from `./date-time` resolves a YYYY-MM-DD and a 24-hour HH:mm in a supported Platform zone. A unique result carries its UTC ISO string. A repeated local minute returns both UTC ISO strings as `earlier` and `later`. Invalid fields, unknown zones and times that do not round-trip through the existing zone conversion return `missing`. Consumers own date ranges, error messages and scheduling policy.
+
+### Browser-bound sessions
+
+Use `readSessionCookie(header, name)` from `session-security` with `createSessionCookie`. Missing cookies return undefined. Duplicates and invalid encodings return null and should be rejected.
+
+The standalone `browser-proof` entry uses Web Crypto. Persist the result of `createBrowserKey()` with structured cloning in the browser. Enroll only its public key after independent authentication and `validBrowserKey` validation. Sign a fresh server `randomToken(32)` using `signBrowserChallenge(privateKey, challenge)`. Generation and signing reject on failure. Validation and `verifyBrowserProof(publicKey, challenge, signature)` return false on failure.
+
+The application must bind each challenge to the session and operation, enforce a short expiry and consume it atomically once. Never permit a cookie alone to replace a key or bypass verification. Require fresh authentication after key loss. This protects against cookie copying. Same-origin script compromise or control of the original browser can still use the key.

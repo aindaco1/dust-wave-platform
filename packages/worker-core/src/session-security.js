@@ -210,3 +210,16 @@ export function isTrustedSameOriginRequest(
     return false;
   }
 }
+
+// Missing and ambiguous must be distinguishable during session enrollment.
+export function readSessionCookie(header, name) {
+  if (!COOKIE_NAME_PATTERN.test(name)) throw new TypeError('Invalid cookie name');
+  let value;
+  for (const part of (header || '').split(';')) {
+    const pair = part.trim();
+    if (!pair.startsWith(name + '=')) continue;
+    if (value !== undefined || pair.length > name.length + 1 + MAX_COOKIE_VALUE_LENGTH) return null;
+    try { value = decodeURIComponent(pair.slice(name.length + 1)); } catch { return null; }
+  }
+  return value;
+}
