@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.68.0 - 2026-12-13
+
+- Worker Core 0.23.0 adds browser key proofs for session resumption and rejects ambiguous cookies with an opt-in reader.
+
 ## 0.67.0 - 2026-12-05
 
 - Admin Shell 0.21.0 provides accessible 25, 50, 100 and All controls and localized visible-range counts for admin tables.

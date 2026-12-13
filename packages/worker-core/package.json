@@ -1,11 +1,15 @@
 {
   "name": "@dustwave/worker-core",
-  "version": "0.22.0",
+  "version": "0.23.0",
   "type": "module",
   "exports": {
     "./platform-tip": {
       "types": "./src/platform-tip.d.ts",
       "default": "./src/platform-tip.js"
+    },
+    "./browser-proof": {
+      "types": "./src/browser-proof.d.ts",
+      "default": "./src/browser-proof.js"
     },
     "./crypto": {
       "types": "./src/crypto.d.ts",

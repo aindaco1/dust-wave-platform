@@ -52,3 +52,4 @@ export function isTrustedSameOriginRequest(
     allowUnconfigured?: boolean;
   }
 ): boolean;
+export function readSessionCookie(header: string | null | undefined, name: string): string | null | undefined;
