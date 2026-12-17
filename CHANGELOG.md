@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.69.0 - 2026-12-16
+
+- Admin Shell 0.22.0 adds an accessible multi-item input for browser editors, with removable items, paste and keyboard support.
+
 ## 0.68.0 - 2026-12-13
 
 - Worker Core 0.23.0 adds browser key proofs for session resumption and rejects ambiguous cookies with an opt-in reader.

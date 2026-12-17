@@ -9,6 +9,21 @@ Pool and Store retain their domain-specific URL and dashboard adapters.
 The package also exposes a [passwordless session coordinator](src/passwordless-session.js)
 and [confirmation-dialog controls](src/confirmation-dialog.js) for consumer UI adapters.
 
+## Multi-item input
+
+Load `@dustwave/admin-shell/multi-item-input-browser` before the dashboard script. Call
+`DustWaveAdminShellMultiItem.create(document, { id, label, values, removeLabel })` to
+get a container with a labeled input and remove buttons. Supply initial values as
+an array and a localized `removeLabel(value)` function. Optional `key(value)` sets
+the deduplication rule, which defaults to case-sensitive matching.
+
+Enter, a comma, paste with commas or blur commits items. Backspace on an empty
+input removes the last item. Read `values()` for an array including pending text,
+call `toggle(value)` for a single suggested item or `clear()` to reset. Listen for
+bubbling `input` events. Empty items and repeated keys are ignored. Text is
+trimmed and whitespace collapsed. The caller owns validation, limits, styling
+and persistence.
+
 ## Appearance
 
 Serve `@dustwave/admin-shell/appearance-browser` as a classic script in the head, after the base stylesheet and the dark overrides. Use a storage key unique to the product or workspace.
