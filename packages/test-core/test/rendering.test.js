@@ -19,3 +19,34 @@ test('font rejection still permits two animation frames',async()=>{
   try { await waitForStableRendering({evaluate:(callback,arg)=>callback(arg)},1); assert.equal(frames,2); }
   finally {globalThis.document=oldDocument;globalThis.window=oldWindow;}
 });
+
+import { axeViolations } from '../src/rendering.js';
+
+test('axe uses the caller script, preserves optional tags and reports scoped failures', async () => {
+  let loaded = false;
+  let options;
+  const page = {
+    route: async (_, handle, config) => {
+      assert.equal(config.times, 1);
+      await handle({ fulfill: ({path}) => assert.equal(path, '/pinned/axe.js') });
+    },
+    addScriptTag: async ({url}) => { assert.equal(url, '/__axe-core.js'); loaded = true; },
+    evaluate: async (fn, arg) => {
+      if (!arg) return loaded;
+      if (typeof arg === 'number') return;
+      const document = { querySelector: selector => selector === '#cart' ? 'cart' : null };
+      const window = { axe: { run: async (root, config) => {
+        assert.equal(root, 'cart');
+        options = config;
+        return { violations: [{id: 'name', nodes:[{target:['button'], failureSummary:'missing'}]}] };
+      } } };
+      return Function('window', 'document', 'return (' + fn + ')')(window, document)(arg);
+    }
+  };
+  const rows = await axeViolations(page, { scriptPath: '/pinned/axe.js', selector:'#cart', tags:['wcag2a'] });
+  assert.deepEqual(rows, [{id:'name', failures:[{target:['button'], failureSummary:'missing'}]}]);
+  assert.deepEqual(options.runOnly.values, ['wcag2a']);
+  await axeViolations(page, {selector:'#cart'});
+  assert.equal(options.runOnly, undefined);
+  await assert.rejects(axeViolations(page, {selector:'#missing'}), /Missing axe context/);
+});

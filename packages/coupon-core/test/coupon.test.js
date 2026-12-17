@@ -11,3 +11,11 @@ test('Store and Stream coupon spelling, cent rounding, and subtotal cap', () => 
   assert.equal(discountCents(99,'percent',10000),99);
   assert.throws(()=>discountCents(100,'percent',10001));
 });
+
+import cases from './discount-cases.json' with { type: 'json' };
+
+test('shared merchandise rounding cases', () => {
+  for (const {subtotal, type, value, discount} of cases) {
+    assert.equal(discountCents(subtotal, type, value), discount);
+  }
+});

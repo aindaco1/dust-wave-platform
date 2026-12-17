@@ -100,3 +100,13 @@ Consumers own viewport sizes, markup, routes, screenshots and assertions.
 `hasCanonicalSitemap(robotsText, siteBase)` from `./robots` tests for the site's exact `Sitemap: <origin>/sitemap.xml` line. Leading and trailing whitespace on the line are allowed. Missing, commented and suffixed directives return false. This checks the Dust Wave publishing convention. Callers choose their origin and diagnostics.
 
 The optional `page-metadata` entry checks parsed public HTML for a page title and the social metadata required by Store and Pool. It flags a title when a second entity decode is needed to recover the visible page heading.
+
+## Optional preview checks
+
+Pass `{image: {type, width, height}, omitOffers: true}` as the third argument of
+`auditPageMetadata` to check large social images and matching Open Graph and X
+fields. Omit the flag when prices are public. An omitted third argument preserves
+the basic metadata audit. The rendering entry's `axeViolations` accepts a local
+`scriptPath`, optional `selector` and optional `tags`. It rejects missing scopes.
+In Node, `assertPreviewFiles(root, files)` from `./preview-files` throws on missing,
+extra or linked files. Consumers own route and publication rules.

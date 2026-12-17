@@ -1,6 +1,6 @@
 {
   "name": "@dustwave/build-core",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "type": "module",
   "bin": {
     "dustwave-minify-site-assets": "./bin/minify-site-assets.mjs"
@@ -9,6 +9,10 @@
     "./site-assets": {
       "types": "./src/site-assets.d.ts",
       "default": "./src/site-assets.js"
+    },
+    "./posters": {
+      "types": "./src/posters.d.ts",
+      "default": "./src/posters.js"
     }
   },
   "engines": {

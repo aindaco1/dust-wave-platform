@@ -5,3 +5,8 @@ export interface RenderingPage {
 }
 export function waitForStableRendering(page: Pick<RenderingPage, 'evaluate'>, fontTimeoutMs?: number): Promise<void>;
 export function applyTextScale(page: RenderingPage, percent?: number, options?: { pathPrefix?: string }): Promise<void>;
+export function axeViolations(page: Pick<RenderingPage, 'evaluate'> & {
+  route(url: string, handler: (route: { fulfill(response: { contentType: string; path: string }): Promise<void> }) => unknown, options: {times: number}): Promise<void>;
+  addScriptTag(options: {url: string}): Promise<unknown>;
+}, options: {scriptPath: string; selector?: string; tags?: string[]}):
+  Promise<Array<{id: string; failures: Array<{target: unknown[]; failureSummary?: string}>}>>;

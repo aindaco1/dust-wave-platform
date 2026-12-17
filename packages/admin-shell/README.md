@@ -326,3 +326,6 @@ after filtering, paging or sorting. Supply a localized total formatter and a
 range formatter taking the number shown and the formatted total. Pass a null
 `shown` while loading. `hasMore(shown, total)` tests whether more matching rows
 remain. Each dashboard owns its filters, persistence, cursor requests and CSV scope.
+
+The rich and timed-text formatting toolbars have one Tab stop. Left, Right, Home
+and End move between controls. Pointer presses retain the text selection.

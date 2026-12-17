@@ -20,3 +20,12 @@ The [CLI](bin/minify-site-assets.mjs) exposes the same generated-asset boundary.
 See the [public exports](package.json), [source contracts](src/), and
 [behavior tests](test/). Follow the shared
 [consumer adoption guide](../../docs/consumer-adoption.md) when updating a pin.
+
+## Offline posters
+
+`./posters` accepts an injected Playwright launch function, trusted template HTML,
+a map of public URL paths without leading slashes to approved files, render jobs,
+a browser composition callback, optional layout callback, JPEG quality and a
+consumer writer. Jobs run serially on one isolated page. Decode failures,
+unapproved requests and font errors fail the batch. The caller owns dimensions,
+art direction, file validation, cache keys and publication.
