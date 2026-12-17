@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.71.0 candidate
+## 0.71.0 - 2026-12-17
 
 - Admin Shell 0.23.0 shares keyboard navigation and selection handling for both editor modes.
 - Test Core 0.9.0 adds opt-in social checks, scoped axe runs and static preview file verification.
