@@ -1,6 +1,6 @@
 {
   "name": "@dustwave/build-core",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "bin": {
     "dustwave-minify-site-assets": "./bin/minify-site-assets.mjs"
@@ -15,7 +15,7 @@
     "node": ">=20.9"
   },
   "dependencies": {
-    "esbuild": "0.28.1"
+    "esbuild": "0.28.2"
   },
   "license": "MIT"
 }
