@@ -21,7 +21,7 @@
   },
   "license": "MIT",
   "devDependencies": {
-    "linkedom": "0.18.12",
+    "linkedom": "0.18.15",
     "typescript": "7.0.2",
     "pdf-lib": "1.17.1"
   }
