@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.72.0 - 2026-12-17
+
+- Admin Shell 0.24.0 can enhance an existing field, retain rejected entries for correction and enforce a consumer-supplied item limit.
+- A read-only consumer audit compares committed pins, imports, lockfiles and release notes with a selected Platform revision.
+
 ## 0.71.0 - 2026-12-17
 
 - Admin Shell 0.23.0 shares keyboard navigation and selection handling for both editor modes.

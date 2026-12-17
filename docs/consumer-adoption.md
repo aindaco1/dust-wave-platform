@@ -4,6 +4,22 @@ For maintainers integrating Platform packages into Pool, Store, the Dust Wave
 website, Podcast, or another consumer. Consumer repositories retain domain
 models, storage, templates, routes, secrets, content, and deployment authority.
 
+## Read-only audit
+
+Run `npm run --silent audit:consumers -- --root /path/to/checkouts` to inspect
+each immediate child's committed HEAD. Add `--owner YOUR_GITHUB_LOGIN` to use
+GitHub default branches and list open PRs mentioning Platform instead. GitHub
+mode uses the authenticated gh CLI and matches local checkouts by repository
+name. Neither mode fetches, checks out or writes code. Use `--ref SHA` to
+compare against a particular local Platform revision. The default is HEAD.
+
+The JSON report lists exact pins and available releases with one changelog
+per version. It checks literal package imports, Swift and Qt package paths,
+root npm lock versions and build tools. Review dynamic imports, indirect
+dependencies and other lockfiles separately. A missing local commit produces
+an incomplete result. A null release list means the pin lacks a matching entry.
+A changed file is a review prompt. It does not establish compatibility.
+
 ## Pinning and ownership
 
 Native macOS consumers use the same immutable gitlink with a SwiftPM path

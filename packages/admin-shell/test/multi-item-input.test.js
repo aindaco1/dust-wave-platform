@@ -58,3 +58,29 @@ test("normalization, typing, focus loss and suggestions use one set of values", 
   root.toggle("<img>");
   assert.equal(root.querySelector("img"), null);
 });
+
+test("an existing field retains rejected values, paste handling and the consumer's limit", () => {
+  const { document, Event } = parseHTML("<form><textarea name=guests id=guests></textarea></form>");
+  const input = document.querySelector("textarea");
+  const root = globalThis.DustWaveAdminShellMultiItem.create(document, {
+    input, separator: /[,\s]+/, limit: 2,
+    normalize: s => s.includes("@") ? s.toLowerCase() : "",
+    removeLabel: s => "Remove " + s
+  });
+  assert.equal(root.querySelector("textarea"), input);
+  input.value = "A@b a@b,invalid\nc@d e@f";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  assert.deepEqual(root.values(), ["a@b", "c@d"]);
+  assert.equal(input.value, "invalid e@f");
+  root.querySelector("button").click();
+  input.value = "E@f";
+  assert.deepEqual(root.committed(), ["c@d"]);
+  assert.deepEqual(root.values(), ["c@d", "e@f"]);
+  root.commit();
+  assert.equal(input.value, "");
+  assert.deepEqual(root.committed(), ["c@d", "e@f"]);
+  root.clear();
+  input.value = "A@b";
+  input.dispatchEvent(Object.assign(new Event("input"), {inputType: "insertFromPaste"}));
+  assert.deepEqual(root.committed(), ["a@b"]);
+});
