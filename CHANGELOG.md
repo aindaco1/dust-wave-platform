@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.69.1 - 2026-12-17
+
+- Build Core 0.2.1 pins esbuild 0.28.2 for CSS and JavaScript minification. Consumers should update their exact esbuild pin with this release.
+
 ## 0.69.0 - 2026-12-16
 
 - Admin Shell 0.22.0 adds an accessible multi-item input for browser editors, with removable items, paste and keyboard support.
