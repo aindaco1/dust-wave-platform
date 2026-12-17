@@ -10,3 +10,4 @@ export function axeViolations(page: Pick<RenderingPage, 'evaluate'> & {
   addScriptTag(options: {url: string}): Promise<unknown>;
 }, options: {scriptPath: string; selector?: string; tags?: string[]}):
   Promise<Array<{id: string; failures: Array<{target: unknown[]; failureSummary?: string}>}>>;
+export function installShareProbe(options?: {native?: boolean; clipboard?: boolean; cancelNext?: boolean}): void;

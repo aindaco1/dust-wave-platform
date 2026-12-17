@@ -110,3 +110,8 @@ the basic metadata audit. The rendering entry's `axeViolations` accepts a local
 `scriptPath`, optional `selector` and optional `tags`. It rejects missing scopes.
 In Node, `assertPreviewFiles(root, files)` from `./preview-files` throws on missing,
 extra or linked files. Consumers own route and publication rules.
+
+Run `page.addInitScript(installShareProbe, options)` with the rendering helper to
+capture native share payloads and copied strings in `window.shareProbe.calls`.
+Set `native` or `clipboard` to false to test missing APIs, or `cancelNext` to true
+for a one-time user cancellation.

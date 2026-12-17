@@ -42,3 +42,18 @@ export async function axeViolations(page, { scriptPath, selector = '', tags } = 
     }));
   }, { selector, tags });
 }
+
+// Pass this self-contained function to Playwright's addInitScript. No device UI or clipboard writes.
+export function installShareProbe({ native = true, clipboard = true, cancelNext = false } = {}) {
+  const probe = window.shareProbe = { calls: [], cancelNext };
+  Object.defineProperty(navigator, 'share', { configurable: true, value: native ? async data => {
+    probe.calls.push(data);
+    if (probe.cancelNext) {
+      probe.cancelNext = false;
+      throw new DOMException('Canceled', 'AbortError');
+    }
+  } : undefined });
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: clipboard ? {
+    writeText: async text => { probe.calls.push(text); }
+  } : undefined });
+}

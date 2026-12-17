@@ -50,3 +50,19 @@ test('axe uses the caller script, preserves optional tags and reports scoped fai
   assert.equal(options.runOnly, undefined);
   await assert.rejects(axeViolations(page, {selector:'#missing'}), /Missing axe context/);
 });
+
+import { installShareProbe } from '../src/rendering.js';
+
+test('share probe records cancellation separately from manual fallback', async () => {
+  const window = {}, navigator = {};
+  const install = Function('window','navigator','return (' + installShareProbe + ')')(window,navigator);
+  install({cancelNext:true});
+  const item = {title:'Test',url:'https://example.test/'};
+  await assert.rejects(navigator.share(item), {name:'AbortError'});
+  await navigator.share(item);
+  await navigator.clipboard.writeText(item.url);
+  assert.deepEqual(window.shareProbe.calls, [item,item,item.url]);
+  install({native:false,clipboard:false});
+  assert.equal(navigator.share, undefined);
+  assert.equal(navigator.clipboard, undefined);
+});
