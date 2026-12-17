@@ -74,3 +74,30 @@ test("setHtml restores stored content through the shared sanitizer", () => {
   );
   assert.equal(changes.at(-1).markdown, "## Notes\n\n**Safe** link");
 });
+
+for (const mode of ['rich', 'timed_text']) {
+  test(mode + ' toolbar has one tab stop, wraps and preserves pointer selection', () => {
+    const { document, Event } = parseHTML('<div id="root"></div>');
+    const root = document.getElementById('root');
+    mountRichTextEditor(root, { mode });
+    const buttons = [...root.querySelectorAll('button')];
+    const indices = () => buttons.map(button => button.getAttribute('tabindex'));
+    const move = (button, key) => {
+      const event = new Event('keydown', { bubbles: true, cancelable: true });
+      event.key = key;
+      button.dispatchEvent(event);
+      assert.equal(event.defaultPrevented, true);
+    };
+    assert.deepEqual(indices(), buttons.map((_, i) => i ? '-1' : '0'));
+    move(buttons[0], 'ArrowLeft');
+    assert.equal(indices().at(-1), '0');
+    move(buttons.at(-1), 'ArrowRight');
+    assert.equal(indices()[0], '0');
+    move(buttons[0], 'End');
+    move(buttons.at(-1), 'Home');
+    assert.equal(indices().filter(index => index === '0').length, 1);
+    const press = new Event('mousedown', { bubbles: true, cancelable: true });
+    buttons[0].dispatchEvent(press);
+    assert.equal(press.defaultPrevented, true);
+  });
+}

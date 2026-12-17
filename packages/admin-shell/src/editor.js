@@ -65,8 +65,24 @@ export function mountRichTextEditor(root, {
       document.execCommand(command, false, commandValue);
       emitChange();
     });
+    button.tabIndex = toolbar.childElementCount ? -1 : 0;
     toolbar.append(button);
   }
+
+  // Keep the text selection during a pointer press. Tab visits the toolbar once.
+  toolbar.addEventListener("mousedown", event => event.preventDefault());
+  const controls = [...toolbar.children];
+  toolbar.addEventListener("keydown", event => {
+    const index = controls.indexOf(event.target);
+    if (index === -1 || event.altKey || event.ctrlKey || event.metaKey) return;
+    const count = controls.length;
+    const next = { ArrowLeft: (index + count - 1) % count, ArrowRight: (index + 1) % count,
+      Home: 0, End: count - 1 }[event.key];
+    if (!Number.isInteger(next)) return;
+    event.preventDefault();
+    for (const control of controls) control.tabIndex = control === controls[next] ? 0 : -1;
+    controls[next].focus();
+  });
 
   function emitChange() {
     onChange?.({

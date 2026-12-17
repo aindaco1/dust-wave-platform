@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.71.0 - 2026-12-17
+
+- Admin Shell 0.23.0 shares keyboard navigation and selection handling for both editor modes.
+- Test Core 0.9.0 adds opt-in social checks, scoped axe runs and static preview file verification.
+- Build Core 0.3.0 renders offline posters from explicit asset maps using an injected browser.
+
 ## 0.69.1 - 2026-12-17
 
 - Build Core 0.2.1 pins esbuild 0.28.2 for CSS and JavaScript minification. Consumers should update their exact esbuild pin with this release.

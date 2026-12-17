@@ -1,0 +1,7 @@
+[
+  {"subtotal":5000,"type":"percent","value":1999,"discount":1000},
+  {"subtotal":99,"type":"percent","value":5000,"discount":50},
+  {"subtotal":115,"type":"percent","value":10000,"discount":115},
+  {"subtotal":5000,"type":"amount","value":725,"discount":725},
+  {"subtotal":75,"type":"amount","value":120,"discount":75}
+]
