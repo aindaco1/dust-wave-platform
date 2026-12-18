@@ -15,7 +15,7 @@
     }
   }
 
-  function createShareLinks({ title, url }) {
+  function createShareLinks({ title, url, text: message }) {
     const page = new URL(url);
     if (!['http:', 'https:'].includes(page.protocol) || page.username || page.password) {
       throw new TypeError('Expected a public HTTP or HTTPS URL without credentials.');
@@ -23,14 +23,16 @@
     const subject = title.replace(/[\r\n]+/g, ' ').trim();
     const name = encodeURIComponent(subject);
     const link = encodeURIComponent(page.href);
-    const text = subject ? name + '%20' + link : link;
+    const post = encodeURIComponent(message?.trim() || subject);
+    const text = post ? post + '%20' + link : link;
     return {
       bluesky: 'https://bsky.app/intent/compose?text=' + text,
-      x: 'https://twitter.com/intent/tweet?text=' + name + '&url=' + link,
+      x: 'https://twitter.com/intent/tweet?text=' + post + '&url=' + link,
       threads: 'https://www.threads.net/intent/post?text=' + text,
       linkedin: 'https://www.linkedin.com/sharing/share-offsite/?url=' + link,
       facebook: 'https://www.facebook.com/sharer/sharer.php?u=' + link,
       reddit: 'https://www.reddit.com/submit?url=' + link + '&title=' + name,
+      sms: 'sms:?&body=' + text,
       email: 'mailto:?subject=' + name + '&body=' + text,
       mastodon(instance) {
         const origin = serverOrigin(instance);

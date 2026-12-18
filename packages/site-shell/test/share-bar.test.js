@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { parseHTML } from 'linkedom';
+import '../src/share-links-browser.js';
+import '../src/share-bar-browser.js';
+
+const { mount, enhanceLinks, share } = globalThis.DustWaveShareBar;
+const data = { title: 'A & B', url: 'https://example.org/es/book/' };
+const icons = '/local/icons.svg';
+
+test('a share bar reuses ordinary links and keeps localized and untrusted labels as text', () => {
+  const { document } = parseHTML('<section hidden><a data-network="x">X</a></section>');
+  const host = document.querySelector('section');
+  const x = host.firstChild;
+  mount(host, data, { icons, labels: { share: 'Compartir <b>', shareOn: 'Enviar a %{network}' } });
+  assert.equal(host.hidden, false);
+  assert.equal(host.querySelector('[data-native]').textContent, 'Compartir <b>');
+  assert.equal(host.querySelector('b'), null);
+  assert.equal(host.querySelector('[data-mastodon]').getAttribute('aria-label'), 'Enviar a Mastodon');
+  assert.equal(host.querySelector('[data-network=x]'), x);
+  assert.equal(host.querySelectorAll('a').length, 7);
+  assert.equal(host.querySelector('use').getAttribute('href'), icons + '#share');
+  assert.equal(new URL(x.getAttribute('href')).searchParams.get('url'), data.url);
+  mount(host, { ...data, url: data.url + '?filter=a' }, { icons, inline: true });
+  assert.equal(host.querySelectorAll('.dw-share-bar').length, 1);
+  assert.equal(host.querySelectorAll('form').length, 1);
+  assert.equal(host.querySelector('dialog'), null);
+  assert.equal(new URL(x.getAttribute('href')).searchParams.get('url'), data.url + '?filter=a');
+});
+
+test('a compact server-rendered subset retains fallback icons and the supplied attribution', () => {
+  const { document } = parseHTML('<nav><a data-channel="sms">SMS</a><a href="/help">?</a></nav>');
+  const nav = document.querySelector('nav');
+  enhanceLinks(nav, { ...data, text: 'Join us!', url: data.url + '?ref=demo' }, 'data-channel');
+  assert.equal(nav.children.length, 2);
+  assert.equal(nav.lastChild.getAttribute('href'), '/help');
+  assert.equal(new URL(nav.firstChild.getAttribute('href')).searchParams.get('body'), 'Join us! ' + data.url + '?ref=demo');
+});
+
+test('native cancellation leaves the clipboard alone and a rejected handoff falls back', async t => {
+  const calls = [];
+  Object.defineProperty(globalThis, 'navigator', { value: {}, configurable: true });
+  t.after(() => delete globalThis.navigator);
+  navigator.share = t.mock.fn(async () => {});
+  const copy = () => calls.push('copy');
+  const done = () => calls.push('done');
+  await share(data, copy, done);
+  navigator.share.mock.mockImplementation(async () => { throw new DOMException('Canceled', 'AbortError'); });
+  await share(data, copy, done);
+  navigator.share.mock.mockImplementation(async () => { throw new Error('Blocked'); });
+  await share(data, copy, done);
+  assert.deepEqual(calls, ['done', 'copy']);
+});

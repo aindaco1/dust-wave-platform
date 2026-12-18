@@ -1,7 +1,7 @@
 # Site Shell
 
 Dependency-free classic browser primitives shared by Dust Wave products. The
-package is intentionally unstyled and does not provide templates, routing,
+optional share bar has a structural stylesheet. Consumers own templates, routing,
 content, localization, application state, or deployment.
 
 ## Browser entries
@@ -12,6 +12,7 @@ content, localization, application state, or deployment.
   removes `admin_login` only on an exact localized or unlocalized admin route,
   and manages the characterized accessible mobile-menu behavior. Missing
   navigation controls are no-ops.
+- `share-bar-browser` mounts the [responsive share bar](#responsive-share-bar) or enhances existing links.
 - `share-links-browser` builds [social and email share links](#share-links) without making requests.
 - `shipping-option-utils-browser` exposes neutral
   `window.DustWaveShippingOptionUtils` quote-display mechanics.
@@ -133,6 +134,39 @@ and `email` destinations. A relative URL, credentials or a non-HTTP(S) scheme
 throws a TypeError. Line breaks in titles become spaces. The Mastodon function
 accepts a dotted ASCII host with an optional port, scheme and trailing slash.
 It returns an HTTPS link or an empty string for invalid input. It never looks
-up the server. The caller owns the picker, navigation, accessible names, icons,
-native sharing, clipboard feedback and storage. Use `rel="noopener noreferrer"`
-for new tabs.
+up the server. Optional `text` supplies a distinct social message, SMS and email body.
+The title remains the email subject. Use `rel="noopener noreferrer"` for new tabs.
+
+## Responsive share bar
+
+Load `share-bar.css`, `share-links-browser.js` and then `share-bar-browser.js`.
+The two scripts also work as side-effect module imports. Pass a dedicated host
+and a trusted same-origin icon sprite. Select a public URL in the consumer.
+Never pass arbitrary location data, private links or credentials.
+
+```js
+DustWaveShareBar.mount(host, {title, url}, {
+  icons: '/assets/share-icons.svg',
+  labels: {share: 'Compartir', shareOn: 'Compartir en %{network}'}
+});
+```
+
+Translate share, shareOn, shareByEmail, copyLink, copied, manual, instanceLabel,
+invalidInstance, cancel and optional instanceHelp. Set colors and typography
+locally. The host width governs wrapping. The bar reuses fallback anchors
+marked `data-network`. The dedicated host contents are replaced on mount.
+For a custom subset, keep the server-rendered anchors inside `.dw-share-bar`
+and call `DustWaveShareBar.enhanceLinks(bar, data)`. The optional third argument
+names a different destination attribute. Missing link code leaves existing
+anchors untouched in this mode.
+
+For an existing share dialog, pass `inline: true` to use an inline server form
+and manual-copy field. Remount when filters change. `onShared` runs on native
+success only. Cancellation does nothing. Other failures try copying, then manual
+selection. A standalone control can call `DustWaveShareBar.share(data, onCopy)`.
+No server is saved unless a localStorage key is provided in `rememberServer`.
+The bar makes no requests to social networks.
+
+The sprite repackages Font Awesome Free 6.5.2 icons by [Fonticons](https://fontawesome.com/)
+as symbols under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Keep that attribution when copying or optimizing the SVG.

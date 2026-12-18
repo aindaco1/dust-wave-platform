@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.74.0 - 2026-12-18
+
+- Site Shell 0.8.0 adds an optional responsive share bar and local icons. It handles device sharing, copy feedback and Mastodon selection. Existing links can use a subset of destinations, including SMS, and a message separate from the email subject.
+
 ## 0.73.0 - 2026-12-18
 
 - Site Shell 0.7.0 builds social and email share links from a consumer-provided title and public URL. It validates Mastodon server names before creating an HTTPS share link.
