@@ -63,7 +63,12 @@ test('a compact trigger opens one sheet with selected destinations and the curre
     assert.equal(host.querySelectorAll('dialog').length, 1);
     const sheet = host.querySelector('dialog');
     sheet.showModal = () => { sheet.open = true; };
-    sheet.close = () => { sheet.open = false; };
+    let restored = false;
+    trigger.focus = () => { restored = true; };
+    sheet.close = () => {
+      sheet.open = false;
+      sheet.dispatchEvent(new document.defaultView.Event('close'));
+    };
     trigger.click();
     assert.ok(sheet.open);
     assert.equal(sheet.querySelectorAll('a').length, 2);
@@ -71,6 +76,7 @@ test('a compact trigger opens one sheet with selected destinations and the curre
     assert.equal(new URL(sheet.querySelector('[data-network=email]').getAttribute('href')).searchParams.get('body'), data.title + ' ' + url);
     sheet.querySelector('[aria-label=Cerrar]').click();
     assert.equal(sheet.open, false);
+    assert.ok(restored);
   }
 });
 

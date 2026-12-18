@@ -79,6 +79,7 @@
       sheet.append(header, body);
       open.onclick = () => sheet.showModal();
       close.onclick = () => sheet.close();
+      sheet.addEventListener('close', () => open.focus());
       host.replaceChildren(open, sheet);
       host.hidden = false;
       mount(body, data, { icons, labels, destinations, inline: true, rememberServer, onShared });
