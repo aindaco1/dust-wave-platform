@@ -329,3 +329,10 @@ remain. Each dashboard owns its filters, persistence, cursor requests and CSV sc
 
 The rich and timed-text formatting toolbars have one Tab stop. Left, Right, Home
 and End move between controls. Pointer presses retain the text selection.
+
+Pass an existing `input` or textarea to the multi-item control to preserve its
+label, name and form fallback. An optional non-global `separator` regex splits
+pastes and recognizes delimiter keys. `normalize(part)` returns the stored
+value or an empty string to keep invalid input editable. `limit` applies after
+deduplication. `committed()` excludes pending text, `values()` previews valid
+entries and `commit()` retains rejected text for consumer-owned validation.
