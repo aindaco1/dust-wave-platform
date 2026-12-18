@@ -170,3 +170,18 @@ The bar makes no requests to social networks.
 The sprite repackages Font Awesome Free 6.5.2 icons by [Fonticons](https://fontawesome.com/)
 as symbols under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 Keep that attribution when copying or optimizing the SVG.
+
+### Compact sharing and previews
+
+Pass `compact: true` to `DustWaveShareBar.mount` for a single button opening a
+keyboard-accessible dialog. Supply a localized `labels.close` and set
+`--share-ink` and `--share-surface` to the host colors. Optional lowercase
+`destinations` filters the standard network list, including Mastodon and email.
+Copy remains available. `copyLink(url, copied, manual)` calls the second
+callback on clipboard success and the third with the URL on failure.
+
+On the server, import `socialPreview` from `@dustwave/site-shell/social-preview`
+and pass a public `url`, `title`, `description` and absolute `image`. Optional
+`imageAlt`, `width` and `height` describe the actual image. The helper escapes
+Open Graph and X tags and rejects malformed or credential-bearing URLs. Callers
+must check publication and choose the public fields before invoking it.

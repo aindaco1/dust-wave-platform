@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.75.0 - 2026-12-18
+
+- Site Shell 0.9.0 adds a compact share dialog, a destination filter, reusable copy fallback and server-rendered social cards. Existing share bars keep their defaults.
+
 ## 0.74.0 - 2026-12-18
 
 - Site Shell 0.8.0 adds an optional responsive share bar and local icons. It handles device sharing, copy feedback and Mastodon selection. Existing links can use a subset of destinations, including SMS, and a message separate from the email subject.

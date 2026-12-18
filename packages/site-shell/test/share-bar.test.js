@@ -51,3 +51,33 @@ test('native cancellation leaves the clipboard alone and a rejected handoff fall
   await share(data, copy, done);
   assert.deepEqual(calls, ['done', 'copy']);
 });
+
+test('a compact trigger opens one sheet with selected destinations and the current URL', () => {
+  const { document } = parseHTML('<section hidden></section>');
+  const host = document.querySelector('section');
+  const opts = { icons, compact: true, destinations: ['bluesky', 'email'], labels: { share: 'Compartir', close: 'Cerrar' } };
+  for (const url of [data.url, data.url + '#clip-uno']) {
+    mount(host, { ...data, url }, opts);
+    const trigger = host.querySelector('[data-share-open]');
+    assert.equal(trigger.textContent, 'Compartir');
+    assert.equal(host.querySelectorAll('dialog').length, 1);
+    const sheet = host.querySelector('dialog');
+    sheet.showModal = () => { sheet.open = true; };
+    sheet.close = () => { sheet.open = false; };
+    trigger.click();
+    assert.ok(sheet.open);
+    assert.equal(sheet.querySelectorAll('a').length, 2);
+    assert.equal(sheet.querySelector('[data-mastodon]'), null);
+    assert.equal(new URL(sheet.querySelector('[data-network=email]').getAttribute('href')).searchParams.get('body'), data.title + ' ' + url);
+    sheet.querySelector('[aria-label=Cerrar]').click();
+    assert.equal(sheet.open, false);
+  }
+});
+
+test('manual copy fallback receives only the supplied URL', async t => {
+  Object.defineProperty(globalThis, 'navigator', { value: {}, configurable: true });
+  t.after(() => delete globalThis.navigator);
+  const results = [];
+  await globalThis.DustWaveShareBar.copyLink(data.url, () => assert.fail('no clipboard'), url => results.push(url));
+  assert.deepEqual(results, [data.url]);
+});
