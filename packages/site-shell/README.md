@@ -12,6 +12,7 @@ content, localization, application state, or deployment.
   removes `admin_login` only on an exact localized or unlocalized admin route,
   and manages the characterized accessible mobile-menu behavior. Missing
   navigation controls are no-ops.
+- `share-links-browser` builds [social and email share links](#share-links) without making requests.
 - `shipping-option-utils-browser` exposes neutral
   `window.DustWaveShippingOptionUtils` quote-display mechanics.
 - `deferred-stylesheets-browser` activates only links marked with
@@ -114,3 +115,24 @@ The cart icon initializes its empty summary before cache/provider readiness and
 includes the visible total in its accessible name. Empty-label translations may
 use `%{total}`; when omitted, the displayed total is appended without changing
 the consumer-owned wording.
+
+## Share links
+
+Load `share-links-browser` as a classic script. Pass an explicit public URL and
+a plain text title. The helper preserves supplied query parameters and fragments.
+Remove private state before calling it.
+
+```js
+const links = DustWaveShareLinks.createShareLinks({ title, url: publicURL });
+blueskyAnchor.href = links.bluesky;
+const mastodonURL = links.mastodon(serverInput.value);
+```
+
+The result includes `bluesky`, `x`, `threads`, `linkedin`, `facebook`, `reddit`
+and `email` destinations. A relative URL, credentials or a non-HTTP(S) scheme
+throws a TypeError. Line breaks in titles become spaces. The Mastodon function
+accepts a dotted ASCII host with an optional port, scheme and trailing slash.
+It returns an HTTPS link or an empty string for invalid input. It never looks
+up the server. The caller owns the picker, navigation, accessible names, icons,
+native sharing, clipboard feedback and storage. Use `rel="noopener noreferrer"`
+for new tabs.
