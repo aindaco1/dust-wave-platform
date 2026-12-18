@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.73.0 - 2026-12-18
+
+- Site Shell 0.7.0 builds social and email share links from a consumer-provided title and public URL. It validates Mastodon server names before creating an HTTPS share link.
+
 ## 0.72.0 - 2026-12-17
 
 - Admin Shell 0.24.0 can enhance an existing field, retain rejected entries for correction and enforce a consumer-supplied item limit.
