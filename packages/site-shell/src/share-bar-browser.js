@@ -3,7 +3,7 @@
   if (scope.DustWaveShareBar) return;
 
   const defaults = {
-    share: 'Share', shareOn: 'Share on %{network}', shareByEmail: 'Share by email',
+    share: 'Share', close: 'Close', shareOn: 'Share on %{network}', shareByEmail: 'Share by email',
     copyLink: 'Copy link', copied: 'Link copied', manual: 'Copy this link',
     instanceLabel: 'Mastodon server', cancel: 'Cancel',
     invalidInstance: 'Enter a server name such as mastodon.social.'
@@ -34,8 +34,17 @@
     await onCopy();
   }
 
+  async function copyLink(url, copied, manual) {
+    try {
+      await scope.navigator.clipboard.writeText(url);
+    } catch {
+      return manual(url);
+    }
+    return copied();
+  }
+
   // Mount into a dedicated host. Reopening a sheet may supply a new public URL.
-  function mount(host, data, { icons, labels, inline = false, rememberServer, onShared } = {}) {
+  function mount(host, data, { icons, labels, inline = false, compact = false, destinations, rememberServer, onShared } = {}) {
     const t = { ...defaults, ...labels };
     const doc = host.ownerDocument;
     const element = (tag, attrs = {}, text) => {
@@ -59,20 +68,41 @@
       node.append(icon(symbol));
       return node;
     }
+    if (compact) {
+      const open = control('button', t.share, 'share', { 'data-share-open': '', 'aria-haspopup': 'dialog' });
+      open.append(element('span', {}, t.share));
+      const sheet = element('dialog', { class: 'dw-share-picker dw-share-sheet', 'aria-label': t.share });
+      const close = element('button', { type: 'button', 'aria-label': t.close }, '×');
+      const body = element('div');
+      const header = element('div', { class: 'dw-share-heading' });
+      header.append(element('strong', {}, t.share), close);
+      sheet.append(header, body);
+      open.onclick = () => sheet.showModal();
+      close.onclick = () => sheet.close();
+      sheet.addEventListener('close', () => open.focus());
+      host.replaceChildren(open, sheet);
+      host.hidden = false;
+      mount(body, data, { icons, labels, destinations, inline: true, rememberServer, onShared });
+      return;
+    }
+
+    const allowed = key => !destinations || destinations.includes(key);
     const bar = element('div', { class: 'dw-share-bar' });
+    if (destinations) bar.classList.add('dw-share-subset');
     if (inline) bar.classList.add('dw-share-inline');
     const primary = control('button', t.share, 'share', { 'data-native': '' });
     const caption = element('span', {}, t.share);
     primary.append(caption);
     // A sheet already has a separate Share trigger and a dedicated copy action.
-    primary.hidden = inline && !scope.navigator.share;
+    primary.hidden = inline && !scope.navigator?.share;
     bar.append(primary);
     const on = name => t.shareOn.replace('%{network}', name);
     const mastodon = control('button', on('Mastodon'), 'mastodon', { 'data-mastodon': '' });
     if (scope.DustWaveShareLinks) {
-      bar.append(mastodon);
+      if (allowed('mastodon')) bar.append(mastodon);
       for (const name of networks) {
         const key = name.toLowerCase();
+        if (!allowed(key)) continue;
         const mail = key === 'email';
         const anchor = host.querySelector('a[data-network="' + key + '"]') ||
           control('a', mail ? t.shareByEmail : on(name), mail ? 'envelope' : key, { 'data-network': key });
@@ -93,18 +123,15 @@
     host.hidden = false;
 
     let timer;
-    async function copyPage(event) {
-      try {
-        await scope.navigator.clipboard.writeText(data.url);
-      } catch {
-        if (!inline) return scope.prompt(t.manual, data.url);
-        status.textContent = t.manual;
-        manual.value = data.url;
-        manual.hidden = false;
-        manual.focus();
-        manual.select();
-        return;
-      }
+    function manualCopy(url) {
+      if (!inline) return scope.prompt(t.manual, url);
+      status.textContent = t.manual;
+      manual.value = url;
+      manual.hidden = false;
+      manual.focus();
+      manual.select();
+    }
+    function copied(event) {
       manual.hidden = true;
       status.textContent = t.copied;
       if (!event) caption.textContent = t.copied;
@@ -116,9 +143,15 @@
         status.textContent = '';
       }, 2400);
     }
+    const copyPage = event => copyLink(data.url, () => copied(event), manualCopy);
     copy.onclick = copyPage;
     primary.onclick = () => share(data, copyPage, onShared);
-    if (!links) return;
+    const sheet = host.closest('.dw-share-sheet');
+    if (sheet) sheet.addEventListener('close', () => {
+      manual.hidden = true;
+      status.textContent = '';
+    });
+    if (!links || !allowed('mastodon')) return;
 
     const form = element('form');
     const label = element('label', {}, t.instanceLabel);
@@ -149,6 +182,10 @@
       mastodon.setAttribute('aria-haspopup', 'dialog');
     }
     host.append(picker);
+    if (sheet) sheet.addEventListener('close', () => {
+      form.hidden = true;
+      mastodon.setAttribute('aria-expanded', 'false');
+    });
     mastodon.onclick = () => {
       if (inline && !form.hidden) return close();
       if (rememberServer) {
@@ -178,5 +215,5 @@
     };
   }
 
-  Object.defineProperty(scope, 'DustWaveShareBar', { value: Object.freeze({ mount, enhanceLinks, share }) });
+  Object.defineProperty(scope, 'DustWaveShareBar', { value: Object.freeze({ mount, enhanceLinks, share, copyLink }) });
 })(globalThis);

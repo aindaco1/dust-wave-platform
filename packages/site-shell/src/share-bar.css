@@ -46,3 +46,25 @@
   border:1px solid; padding:8px; color:inherit; background:transparent; font-size:16px;
 }
 .dw-share-picker button { background:transparent; color:inherit; font:inherit; min-height:44px; padding-inline:12px; cursor:pointer; border:1px solid }
+[data-share-open] {
+  display:inline-flex; gap:7px; align-items:center; justify-content:center;
+  min-width:44px; min-height:44px; font:inherit; cursor:pointer;
+}
+[data-share-open] svg { fill:currentColor; width:1em; height:1em }
+.dw-share-sheet { width:min(94vw,540px); padding:14px; text-align:left; line-height:1.4 }
+.dw-share-heading { display:flex; align-items:center; justify-content:space-between; margin:0 0 8px }
+.dw-share-heading button { padding:0; width:44px; border:none; font-size:24px }
+.dw-share-sheet .dw-share-bar > button { border:0; padding:0 }
+.dw-share-sheet .dw-share-bar > :is(a,button) { margin:0; background:transparent; color:inherit }
+.dw-share-sheet .dw-share-bar > :is(a,button):hover { opacity:.75 }
+.dw-share-sheet input { width:100%; box-sizing:border-box }
+.dw-share-sheet form { margin-top:10px }
+.dw-share-sheet .dw-share-bar [data-native] span { display:none }
+.dw-share > .dw-share-bar.dw-share-subset, .dw-share-sheet .dw-share > .dw-share-bar {
+  display:flex; flex-wrap:wrap; justify-content:center; max-width:none; gap:4px 0;
+}
+.dw-share-sheet .dw-share > .dw-share-bar > :is(a,button) { flex:0 0 44px }
+.dw-share-sheet .dw-share-bar > [data-native][hidden] { display:none }
+@container (max-width: 442px) {
+  .dw-share-sheet .dw-share > .dw-share-bar { max-width:240px }
+}
