@@ -43,3 +43,16 @@ test('Mastodon accepts a bare server or web origin, forces HTTPS and rejects amb
     assert.equal(mastodon(value), '', value);
   }
 });
+
+test('campaign copy is separate from the subject and preserves repeated public referral values', () => {
+  const publicURL = 'https://example.org/es/fund/?ref=a&ref=b&utm_content=A%2BB';
+  const message = 'Help us reach 100% & share! 🖤';
+  const links = createShareLinks({ title, text: message, url: publicURL });
+  const body = message + ' ' + publicURL;
+  assert.equal(links.sms, 'sms:?&body=' + encodeURIComponent(body));
+  assert.deepEqual(Object.fromEntries(new URL(links.email).searchParams), { subject: title, body });
+  assert.equal(new URL(links.x).searchParams.get('text'), message);
+  for (const destination of [links.bluesky, links.threads, links.mastodon('social.example')]) {
+    assert.equal(new URL(destination).searchParams.get('text'), body);
+  }
+});

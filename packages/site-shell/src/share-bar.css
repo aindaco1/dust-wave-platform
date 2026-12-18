@@ -1,0 +1,48 @@
+/* Width follows the host column, including sidebars and open dialogs. */
+.dw-share { container-type:inline-size; min-width:0 }
+.dw-share-bar {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
+  gap:var(--share-gap, 0); margin-inline:auto; max-width:var(--share-width, 574px);
+}
+:where(.dw-share-bar) > :is(a,button) {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  box-sizing:border-box; min-width:44px; min-height:44px; padding:0;
+  font:inherit; color:inherit; background:transparent; border:0;
+  cursor:pointer; text-decoration:none; touch-action:manipulation;
+}
+.dw-share [hidden] { display:none !important }
+.dw-share-bar > :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
+.dw-share-bar > :is(a,button) > svg { width:var(--share-icon,20px); height:var(--share-icon,20px); fill:currentColor; flex:none }
+.dw-share > .dw-share-bar > :is(a,button) { flex:1 0 44px }
+.dw-share > .dw-share-bar > [data-native] { flex-basis:auto; padding-inline:6px }
+.dw-share > .dw-share-bar:not(.dw-share-inline) + [role=status] {
+  position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden;
+}
+@container (max-width: 510px) {
+  .dw-share-inline [data-native] span { display:none }
+}
+@container (min-width: 450px) and (max-width: 510px) {
+  .dw-share > .dw-share-inline.dw-share-bar { display:flex; max-width:none }
+}
+@container (min-width: 265px) and (max-width: 510px) {
+  .dw-share > .dw-share-bar {
+    display:grid; grid-template-columns:repeat(12,1fr); max-width:350px; gap:4px 0;
+  }
+  .dw-share > .dw-share-bar > * { grid-column:span 2 }
+  .dw-share > .dw-share-bar > [data-native] { grid-column:span 4; padding-inline:0 }
+  .dw-share > .dw-share-bar > [data-network="linkedin"] { grid-column:2 / span 2 }
+}
+.dw-share-picker {
+  box-sizing:border-box; width:min(92vw,410px); max-height:90dvh; margin:auto;
+  padding:clamp(16px,5vw,28px); overflow:auto; border:1px solid currentColor;
+  background:var(--share-surface,Canvas); color:var(--share-ink,CanvasText);
+}
+.dw-share-picker::backdrop { background:#0009 }
+.dw-share-picker h2 { margin:0 0 16px; font-size:1.5em }
+.dw-share-picker form { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:12px }
+.dw-share-picker label { width:100%; font:inherit }
+.dw-share-picker input {
+  display:block; width:100%; box-sizing:border-box; min-height:44px; margin-block:6px;
+  border:1px solid; padding:8px; color:inherit; background:transparent; font-size:16px;
+}
+.dw-share-picker button { background:transparent; color:inherit; font:inherit; min-height:44px; padding-inline:12px; cursor:pointer; border:1px solid }

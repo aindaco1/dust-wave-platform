@@ -1,6 +1,6 @@
 {
   "name": "@dustwave/site-shell",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "type": "module",
   "exports": {
     "./a11y-live-browser": "./src/a11y-live-browser.js",
@@ -10,6 +10,9 @@
     "./header-nav-browser": "./src/header-nav-browser.js",
     "./shipping-option-utils-browser": "./src/shipping-option-utils-browser.js",
     "./video-first-frame-poster-browser": "./src/video-first-frame-poster-browser.js",
+    "./share-bar-browser": "./src/share-bar-browser.js",
+    "./share-bar.css": "./src/share-bar.css",
+    "./share-icons.svg": "./src/share-icons.svg",
     "./share-links-browser": "./src/share-links-browser.js",
     "./script-loader-browser": "./src/script-loader-browser.js",
     "./checkout-utils": "./src/checkout-utils.js",
