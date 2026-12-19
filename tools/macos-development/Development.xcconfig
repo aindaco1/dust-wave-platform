@@ -1,0 +1,6 @@
+// Include only in a Mac development configuration, never Release.
+// Set DEVELOPMENT_TEAM in the consumer or pass it to xcodebuild locally.
+CODE_SIGN_STYLE[sdk=macosx*] = Automatic
+CODE_SIGN_IDENTITY[sdk=macosx*] = Apple Development
+AD_HOC_CODE_SIGNING_ALLOWED[sdk=macosx*] = NO
+PROVISIONING_PROFILE_REQUIRED[sdk=macosx*] = YES

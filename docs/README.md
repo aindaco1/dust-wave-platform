@@ -12,6 +12,8 @@ quick-start commands.
 - [Choose an existing primitive](capabilities.md): capability lookup, project
   starting points and reusable pin assertions.
 - [Desktop adoption](desktop-adoption.md): signed updater and reviewed-report boundaries, consumer policies and rollback.
+- [Mac development signing](../tools/macos-development/README.md) covers reusable Xcode settings, local profiles and bundle checks.
+- [Siri and App Intents on Mac](macos-siri-app-intents-plan.md) covers the 27.3 developer preview, compatibility checks, pilot apps and shared tooling.
 - [Software licensing plan](software-licensing-plan.md): Cloudflare adaptation of Entitle, Store checkout integration, and optional ASCII VJ Remix paid-update groundwork.
 - [Licensing implementation record](software-licensing-implementation.md): local distribution remediation, Cloudflare/Stripe probe evidence, Resend ownership and remaining acceptance gates.
 - [macOS touch and Live Activities plan](macos-touch-and-live-activities-plan.md): deferred consumer opportunities, SDK evidence and future execution gates; implementation is on hold.

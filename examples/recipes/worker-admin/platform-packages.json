@@ -1,5 +1,5 @@
 {
   "worker-core": "0.23.0",
   "admin-shell": "0.22.0",
-  "test-core": "0.7.0"
+  "test-core": "0.8.0"
 }

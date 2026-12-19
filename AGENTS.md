@@ -11,6 +11,10 @@ model installation, storage, or product formatting policy. See
 
 `desktop/` provides signed macOS updates through Sparkle and a compatible diagnostics facade over `support/`. Product policy, report schemas, endpoints and GitHub delivery stay with consumers. See `desktop/README.md`. Run `swift test --package-path desktop` for its changes.
 
+For Mac development builds that require an embedded profile, use
+[`tools/macos-development/`](tools/macos-development/README.md). Keep signing
+assets local to Xcode and Keychain. Consumer release signing stays separate.
+
 `qt/` is the CMake exception for bounded Qt report delivery and a small macOS Sparkle bridge. Keep product UI, report persistence and installation policy outside it. Run its CTest suite and the consumer's updater policy tests.
 
 `packages/node-core/` is the Node-only exception for subprocess lifecycle, local

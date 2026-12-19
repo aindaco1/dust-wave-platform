@@ -13,3 +13,10 @@ desktop/.swiftpm/
 support/.build/
 support/.swiftpm/
 qt/build/
+# Apple signing assets and per-Mac configuration
+*.provisionprofile
+*.mobileprovision
+*.p12
+*.p8
+*.cer
+*.local.xcconfig

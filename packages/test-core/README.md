@@ -5,6 +5,42 @@ opt-in semantic evaluation.
 Consumers inject runner adapters and retain fixtures, pages, viewports,
 product assertions, browser installation, and runner configuration.
 
+## App Intents
+
+The optional Node export `@dustwave/test-core/app-intents` provides
+`assertAppIntentPreview({ standard, preview, toolIDs })`. Pass parsed
+`Metadata.appintents/extract.actionsdata` JSON from two builds made with the
+same toolchain and a nonempty array of unique approved action identifiers.
+The CLI reads the two app bundles in that order.
+
+```sh
+node scripts/check-siri-preview.mjs "$STANDARD_APP" "$PREVIEW_APP" ShowItemIntent CountItemsIntent
+```
+
+The check throws on unknown metadata versions, malformed required fields,
+existing tools in the standard app, missing shortcut coverage or drift outside
+the three tool annotations in Xcode 27.3 version 1 extracts. It compares the
+complete documents, including order within arrays. By default it accepts only
+promotions of existing actions. For new actions in the same preview, list
+their unique identifiers in `additionalToolIDs` or pass them after `--add`.
+Each must be absent from the standard build and declare macOS 27.3 as its
+introduction. The shortcut inventory must still be identical.
+
+```sh
+node scripts/check-siri-preview.mjs "$STANDARD_APP" "$PREVIEW_APP" ShowItemIntent --add ReviewItemIntent
+```
+
+Check both builds against each consumer’s known
+inventory separately. This assertion cannot detect a removal shared by both
+builds or establish live Siri recognition.
+
+For a first integration with no prior intents, use
+`assertNewAppIntentTools({ preview, toolIDs })`. It requires an exact inventory
+of discoverable tools introduced in macOS 27.3 and no shortcut declarations.
+Use the [SwiftPM probe](../../tools/macos-development/README.md#first-time-swiftpm-adoption)
+to check a development executable. Also verify absence from the standard
+build and check each app’s permissions and behavior independently.
+
 ## Browser Storage
 
 `createStorageShim` provides an in-memory Web Storage-shaped object with

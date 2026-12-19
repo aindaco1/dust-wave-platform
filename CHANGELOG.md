@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.70.0 - 2026-12-17
+
+- Test Core 0.8.0 adds an optional Node check for Siri tool coverage and changes to packaged App Intents metadata. It checks explicit additions separately from existing actions.
+- Added opt-in Xcode configurations and a local Mac development signing check. Consumers keep their own deployment targets and release signing.
+- Added a development tool for linking consumer Swift actions into Qt and Tauri apps and checking the packaged tools, weak imports and macOS minimum.
+
 ## 0.69.1 - 2026-12-17
 
 - Build Core 0.2.1 pins esbuild 0.28.2 for CSS and JavaScript minification. Consumers should update their exact esbuild pin with this release.

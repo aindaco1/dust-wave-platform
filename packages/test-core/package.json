@@ -1,6 +1,6 @@
 {
   "name": "@dustwave/test-core",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "type": "module",
   "exports": {
     ".": {
@@ -38,6 +38,10 @@
     "./page-metadata": {
       "types": "./src/page-metadata.d.ts",
       "default": "./src/page-metadata.js"
+    },
+    "./app-intents": {
+      "types": "./src/app-intents.d.ts",
+      "default": "./src/app-intents.js"
     }
   },
   "engines": {
