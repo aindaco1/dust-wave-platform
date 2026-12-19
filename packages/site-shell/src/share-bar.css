@@ -2,7 +2,7 @@
 .dw-share { container-type:inline-size; min-width:0 }
 .dw-share-bar {
   display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
-  gap:var(--share-gap, 0); margin-inline:auto; max-width:var(--share-width, 574px);
+  gap:var(--share-gap, 10px); margin-inline:auto; max-width:var(--share-width, 670px);
 }
 :where(.dw-share-bar) > :is(a,button) {
   display:inline-flex; align-items:center; justify-content:center; gap:6px;
@@ -18,19 +18,21 @@
 .dw-share > .dw-share-bar:not(.dw-share-inline) + [role=status] {
   position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden;
 }
-@container (max-width: 510px) {
-  .dw-share-inline [data-native] span { display:none }
+/* A full row needs eleven targets and ten gutters. Below it use balanced
+   rows, keeping the native caption only when it can span two columns. */
+@container (max-width: 655px) {
+  .dw-share > .dw-share-bar:not(.dw-share-subset) { max-width:368px }
+  .dw-share > .dw-share-bar > :is(a,button) { flex:0 0 44px }
+  .dw-share .dw-share-bar [data-native] span { display:none }
+  .dw-share > .dw-share-bar > [data-native] { padding-inline:0; flex-basis:44px }
 }
-@container (min-width: 450px) and (max-width: 510px) {
-  .dw-share > .dw-share-inline.dw-share-bar { display:flex; max-width:none }
+@container (min-width:314px) and (max-width:655px) {
+  .dw-share > .dw-share-bar:not(.dw-share-inline,.dw-share-subset) > [data-native] { flex-basis:98px }
+  .dw-share > .dw-share-bar:not(.dw-share-inline,.dw-share-subset) > [data-native] span { display:inline }
+  .dw-share > .dw-share-bar:not(.dw-share-subset) { max-width:344px }
 }
-@container (min-width: 265px) and (max-width: 510px) {
-  .dw-share > .dw-share-bar {
-    display:grid; grid-template-columns:repeat(12,1fr); max-width:350px; gap:4px 0;
-  }
-  .dw-share > .dw-share-bar > * { grid-column:span 2 }
-  .dw-share > .dw-share-bar > [data-native] { grid-column:span 4; padding-inline:0 }
-  .dw-share > .dw-share-bar > [data-network="linkedin"] { grid-column:2 / span 2 }
+@container (max-width:313px) {
+  .dw-share > .dw-share-bar:not(.dw-share-subset):has([data-instagram]):not(:has([data-native][hidden])) { max-width:248px }
 }
 .dw-share-picker {
   box-sizing:border-box; width:min(92vw,410px); max-height:90dvh; margin:auto;
@@ -51,7 +53,7 @@
   min-width:44px; min-height:44px; font:inherit; cursor:pointer;
 }
 [data-share-open] svg { fill:currentColor; width:1em; height:1em }
-.dw-share-sheet { width:min(94vw,540px); max-width:94vw; padding:14px; text-align:left; line-height:1.4 }
+.dw-share-sheet { width:min(94vw,420px); max-width:94vw; padding:16px; border-radius:var(--share-corner,12px); text-align:left; line-height:1.4 }
 .dw-share-heading { display:flex; align-items:center; justify-content:space-between; margin:0 0 8px }
 .dw-share-heading button { padding:0; width:44px; border:none; font-size:24px }
 .dw-share-sheet .dw-share-bar > button { border:0; padding:0 }
@@ -61,36 +63,57 @@
 .dw-share-sheet form { margin-top:10px }
 .dw-share-sheet .dw-share-bar [data-native] span { display:none }
 .dw-share > .dw-share-bar.dw-share-subset, .dw-share-sheet .dw-share > .dw-share-bar {
-  display:flex; flex-wrap:wrap; justify-content:center; max-width:none; gap:4px 0;
+  display:flex; flex-wrap:wrap; justify-content:center; gap:10px;
 }
 .dw-share-sheet .dw-share > .dw-share-bar > :is(a,button) { flex:0 0 44px }
 .dw-share-sheet .dw-share-bar > [data-native][hidden] { display:none }
-@container (max-width: 442px) {
-  .dw-share-sheet .dw-share > .dw-share-bar { max-width:240px }
-}
+.dw-share-sheet .dw-share > .dw-share-bar:has([data-native][hidden]) { max-width:266px }
 .dw-share-picker [hidden] { display:none !important }
 .dw-share-art {
-  box-sizing:border-box; width:min(94vw,380px); max-height:92dvh; padding:16px;
+  box-sizing:border-box; width:min(93vw,430px); max-width:94vw; max-height:92dvh;
+  padding:clamp(16px,5vw,26px); border-radius:var(--share-corner,12px);
+  border-color:color-mix(in srgb,currentColor 35%,transparent);
   font-size:16px; line-height:1.35; text-align:left; text-transform:none; letter-spacing:normal;
 }
+.dw-share-art[open] { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; align-items:center }
+.dw-share-art .dw-share-heading { margin:0; gap:12px }
+.dw-share-art .dw-share-heading strong, .dw-share-art canvas {
+  font-family:var(--share-display,inherit); font-weight:var(--share-weight,700);
+  text-transform:var(--share-case,none);
+}
+.dw-share-art .dw-share-heading strong { font-size:clamp(21px,5vw,26px); line-height:1.12 }
 .dw-share-art canvas {
-  display:block; width:auto; height:min(33dvh,300px); max-width:100%; margin:0 auto 12px;
-  outline:1px solid color-mix(in srgb,currentColor 24%,transparent);
+  display:block; height:auto; width:auto; max-height:min(35dvh,340px); max-width:100%;
+  margin:2px auto 8px; outline:1px solid color-mix(in srgb,currentColor 24%,transparent);
 }
-.dw-share-art :is(button, input) { box-sizing:border-box; min-width:44px; min-height:44px; margin:0 }
-.dw-share-art > button { display:block; margin-top:8px; width:100%; padding:6px }
-.dw-share-formats { display:flex }
-.dw-share-formats button { flex:1; padding:4px }
-.dw-share-formats [aria-pressed=true] {
-  color:var(--share-surface,Canvas); background:var(--share-ink,CanvasText);
+.dw-share-art :is(button,input) { box-sizing:border-box; min-width:44px; min-height:48px; margin:0 }
+.dw-share-art .dw-share-heading button { border:none; font:400 28px/1 sans-serif; padding:0 }
+.dw-share-art > button, .dw-share-art .dw-share-formats button {
+  display:block; width:100%; padding:10px 8px; border:1px solid currentColor;
+  border-radius:var(--share-radius,6px); font-size:1em; font-weight:600;
+  line-height:1.25; background:transparent; color:inherit; text-align:center; cursor:pointer;
 }
-.dw-share-art :focus-visible { outline:2px solid currentColor; outline-offset:2px }
-.dw-share-art small, .dw-share-art [role=status]:not(:empty) { display:block; margin-top:10px; font-size:14px }
-@container (min-width:265px) and (max-width:555px) {
-  .dw-share > .dw-share-bar:has([data-instagram]):not(.dw-share-subset,.dw-share-inline) {
-    display:grid; grid-template-columns:repeat(6,1fr); max-width:350px; gap:4px 0;
+.dw-share-art .dw-share-formats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-bottom:8px }
+.dw-share-formats button span { display:block; font:500 13px/1.2 system-ui,sans-serif; margin-top:4px }
+.dw-share-art .dw-share-formats button[aria-pressed=true] {
+  color:var(--share-surface,Canvas); background:var(--share-ink,CanvasText); border-color:transparent;
+}
+.dw-share-art > button[data-save] {
+  background:var(--share-action,var(--share-ink,CanvasText)); color:var(--share-on-action,var(--share-surface,Canvas));
+  border-color:transparent;
+}
+.dw-share-art > button[data-link] { border:0; text-decoration:underline; text-underline-offset:4px }
+.dw-share-art button:not(:disabled):hover { text-decoration:underline; text-underline-offset:4px }
+.dw-share-art button:disabled { opacity:.65; cursor:wait }
+.dw-share-art :focus-visible { outline:2px solid var(--share-ink,CanvasText); outline-offset:3px }
+.dw-share-art [role=status]:empty { display:none }
+.dw-share-art small, .dw-share-art [role=status] { display:block; font-size:14px; line-height:1.45; text-align:center }
+@media (min-width:700px) and (min-height:540px) {
+  .dw-share-art[open] {
+    width:min(92vw,760px); grid-template-columns: minmax(0,1fr) minmax(290px,1fr);
+    align-content:center; column-gap:32px; grid-auto-flow:row;
   }
-  .dw-share > .dw-share-bar:has([data-instagram]) > :is(a,button) { grid-column:auto }
-  .dw-share > .dw-share-bar:has([data-instagram]) > [data-native] { grid-column:span 2; padding:0 }
-  .dw-share-sheet .dw-share > .dw-share-bar:has([data-instagram]) { max-width:264px }
+  .dw-share-art .dw-share-heading { grid-column:1/-1 }
+  .dw-share-art canvas { grid-column:1; grid-row:2/span 7; max-height:min(59dvh,480px); margin:auto }
+  .dw-share-art > :not(canvas,.dw-share-heading) { grid-column:2 }
 }

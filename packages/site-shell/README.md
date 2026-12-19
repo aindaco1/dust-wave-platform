@@ -193,6 +193,15 @@ It reads the published Open Graph image on demand or accepts an explicit
 public `src`. The selected Story or Post can be downloaded, or handed off as
 a file when supported. An unavailable image falls back to title artwork.
 The browser chooses the receiving app. Copy uses the original supplied URL.
+The image dialog uses the site's existing type and palette. Set
+`--share-display`, `--share-weight`, `--share-case`, `--share-radius`,
+`--share-corner`, `--share-action` and `--share-on-action` on the host as needed.
+Use `image.layout` for a full-bleed still with a lower caption (`bleed`),
+a centered composition (`center`) or a complete portrait (`cover`). Omit it
+for an uncropped landscape with a left-aligned title. Optional `mark` is a
+public logo URL and `accent` is a literal canvas color. Static hosts accept
+`data-layout`, `data-mark` and `data-accent`. Supply `image.storySrc` for an
+existing 1080 × 1920 Story, or `image.title` for a shorter public caption.
 For custom links append `imageButton(host, data, image, labels)` to the row.
 An explicit destinations list now sets order and must include `instagram`
 to show this button. For a single public page with a trusted canonical,

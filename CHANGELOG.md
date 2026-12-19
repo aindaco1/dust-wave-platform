@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.77.0 - 2026-12-19
+
+- Site Shell 0.11.0 spaces sharing controls, adapts the image dialog to wide screens, and supports site typography, artwork layouts, marks and prepared Stories.
+
 ## 0.76.1 - 2026-12-19
 
 - Site Shell 0.10.1 keeps all eleven share targets on two rows in a 320px dialog and separates the artwork preview from matching page colors.
