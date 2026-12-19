@@ -126,6 +126,7 @@ test('artwork respects the site typeface, removes repeated brand names and keeps
   assert.equal(canvas.height, 1920);
   await post.onclick();
   assert.equal(canvas.height, 1350);
+  assert.equal(host.querySelector('small').hidden, true);
   assert.equal(post.getAttribute('aria-pressed'), 'true');
   assert.equal(host.querySelector('[data-save]').disabled, false);
 });

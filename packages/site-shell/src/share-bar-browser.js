@@ -96,6 +96,19 @@
       if (size > 58 && (lines.length > 3 || lines.some(l => ctx.measureText(l).width > 904))) continue;
       const visible = lines.slice(0, 4);
       if (lines.length > 4) visible[3] += '…';
+      // Balance the last pair of lines so a short word isn't left on its own.
+      if (visible.length > 1) {
+        const before = visible.length - 2;
+        const words = visible[before].split(' ');
+        const width = text => ctx.measureText(text).width;
+        while (words.length > 1) {
+          const next = words.at(-1) + ' ' + visible.at(-1);
+          if (width(next) >= width(visible[before])) break;
+          words.pop();
+          visible[before] = words.join(' ');
+          visible[before + 1] = next;
+        }
+      }
       return { lines: visible, step: Math.round(size * 1.1) };
     }
   }
@@ -160,8 +173,9 @@
     const title = (options.title || data.title).trim();
     const short = [' — ', ' · ', ' | ', ' - '].reduce((s, sep) =>
       s.endsWith(sep + brand) ? s.slice(0, -sep.length - brand.length) : s, title);
+    const caption = short.startsWith(brand + ' | ') ? short.slice(brand.length + 3) : short;
     const showTitle = !picture || (short !== brand && !cover);
-    const { lines, step } = titleLines(ctx, caps(short), font);
+    const { lines, step } = titleLines(ctx, caps(caption), font);
     const bottom = foot - 122;
     const base = picture ? bottom - step * (lines.length - 1) : h / 2 - step * (lines.length - 2) / 2;
     if (showTitle) lines.forEach((line, i) => ctx.fillText(line, x, base + step * i, 920));
@@ -215,7 +229,8 @@
       const copy = action(t.copyLink, { 'data-link': '' });
       const status = element('span', { role: 'status' });
       const manual = element('input', { readonly: '', hidden: '', 'aria-label': t.manual });
-      dialog.append(header, canvas, formats, save, send, copy, manual, status, element('small', {}, t.hint));
+      const hint = element('small', {}, t.hint);
+      dialog.append(header, canvas, formats, save, send, copy, manual, status, hint);
       host.append(dialog);
       close.onclick = () => dialog.close();
       dialog.onclose = () => {
@@ -238,6 +253,7 @@
       const assets = Promise.all([loadPicture(src), loadPicture(options.mark), loadPicture(options.storySrc),
         doc.fonts?.load(style.fontWeight + ' 54px ' + style.fontFamily, data.title + options.brand).catch(() => {})]);
       async function render(isStory) {
+        hint.hidden = !isStory;
         send.hidden = true;
         save.disabled = story.disabled = post.disabled = true;
         story.setAttribute('aria-pressed', String(isStory));
