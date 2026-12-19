@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.76.1 - 2026-12-19
+
+- Site Shell 0.10.1 keeps all eleven share targets on two rows in a 320px dialog and separates the artwork preview from matching page colors.
+
 ## 0.76.0 - 2026-12-19
 
 - Site Shell 0.10.0 adds optional Instagram artwork, ordered destinations, canonical-page sharing and build-time validation of large social previews.

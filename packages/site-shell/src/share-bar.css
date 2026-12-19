@@ -51,7 +51,7 @@
   min-width:44px; min-height:44px; font:inherit; cursor:pointer;
 }
 [data-share-open] svg { fill:currentColor; width:1em; height:1em }
-.dw-share-sheet { width:min(94vw,540px); padding:14px; text-align:left; line-height:1.4 }
+.dw-share-sheet { width:min(94vw,540px); max-width:94vw; padding:14px; text-align:left; line-height:1.4 }
 .dw-share-heading { display:flex; align-items:center; justify-content:space-between; margin:0 0 8px }
 .dw-share-heading button { padding:0; width:44px; border:none; font-size:24px }
 .dw-share-sheet .dw-share-bar > button { border:0; padding:0 }
@@ -75,6 +75,7 @@
 }
 .dw-share-art canvas {
   display:block; width:auto; height:min(33dvh,300px); max-width:100%; margin:0 auto 12px;
+  outline:1px solid color-mix(in srgb,currentColor 24%,transparent);
 }
 .dw-share-art :is(button, input) { box-sizing:border-box; min-width:44px; min-height:44px; margin:0 }
 .dw-share-art > button { display:block; margin-top:8px; width:100%; padding:6px }
