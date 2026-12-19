@@ -101,3 +101,32 @@ test('Instagram is opt-in and compact destination order ignores duplicates and u
   assert.equal(bar.children[3].dataset.network, 'x');
   assert.ok(bar.lastChild.hasAttribute('data-copy'));
 });
+
+test('artwork respects the site typeface, removes repeated brand names and keeps referral data out of pixels', async t => {
+  const { document } = parseHTML('<html lang="en"><body><section></section></body></html>');
+  const host = document.querySelector('section');
+  const texts = [];
+  const ctx = { fillRect() {}, fillText(value) { texts.push(value); }, measureText: value => ({ width: value.length * 32 }) };
+  const create = document.createElement.bind(document);
+  document.createElement = tag => {
+    const node = create(tag);
+    if (tag === 'dialog') node.showModal = () => { node.open = true; };
+    if (tag === 'canvas') Object.assign(node, { getContext: () => ctx, toBlob: resolve => resolve(new Blob()) });
+    return node;
+  };
+  const previous = globalThis.getComputedStyle;
+  t.after(() => { if (previous) globalThis.getComputedStyle = previous; else delete globalThis.getComputedStyle; });
+  globalThis.getComputedStyle = () => ({ fontFamily: 'Editorial', fontWeight: '400', textTransform: 'uppercase' });
+  mount(host, { title: 'The Sea — Studio', url: data.url + '?ref=foo' }, { icons, image: { brand: 'Studio' } });
+  await host.querySelector('[data-instagram]').onclick();
+  const [story, post] = host.querySelectorAll('.dw-share-formats button');
+  const canvas = host.querySelector('canvas');
+  assert.deepEqual(texts, ['STUDIO', 'THE SEA', 'example.org']);
+  assert.equal(story.getAttribute('aria-pressed'), 'true');
+  assert.equal(canvas.height, 1920);
+  await post.onclick();
+  assert.equal(canvas.height, 1350);
+  assert.equal(host.querySelector('small').hidden, true);
+  assert.equal(post.getAttribute('aria-pressed'), 'true');
+  assert.equal(host.querySelector('[data-save]').disabled, false);
+});

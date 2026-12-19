@@ -8,7 +8,7 @@
     instanceLabel: 'Mastodon server', cancel: 'Cancel',
     imageLabel: 'Prepare an image for Instagram', story: 'Story', post: 'Post',
     save: 'Download image', send: 'Share image', unavailable: 'Could not create an image. Copy the link instead.',
-    hint: 'Save the image or share it with a compatible app. You can paste the link into your story.',
+    hint: 'Add the link to your Story with the link sticker.',
     invalidInstance: 'Enter a server name such as mastodon.social.'
   };
   const networks = ['Bluesky', 'X', 'Threads', 'LinkedIn', 'Facebook', 'Reddit', 'Email'];
@@ -52,7 +52,7 @@
     instanceLabel: 'Servidor de Mastodon', cancel: 'Cancelar', invalidInstance: 'Escribe un servidor como mastodon.social.',
     imageLabel: 'Preparar imagen para Instagram', story: 'Historia', post: 'Publicación',
     save: 'Descargar imagen', send: 'Compartir imagen', unavailable: 'No se pudo crear la imagen. Copia el enlace.',
-    hint: 'Guarda la imagen o compártela con una aplicación compatible. Puedes pegar el enlace en tu historia.'
+    hint: 'Añade el enlace a tu historia con el sticker de enlace.'
   };
 
   function make(doc) {
@@ -68,40 +68,128 @@
     ...defaults, ...(/^es\b/i.test(doc.documentElement.lang) ? spanish : {}), ...labels
   });
 
-  // The only address drawn into the artwork is the public hostname. Keep attribution in Copy link.
-  function drawCard(canvas, data, options, picture, story) {
-    canvas.width = 1080;
-    canvas.height = story ? 1920 : 1350;
-    const ctx = canvas.getContext('2d');
-    const mid = canvas.height / 2;
-    const url = new URL(data.url);
-    const font = scope.getComputedStyle(canvas).fontFamily || 'sans-serif';
-    ctx.fillStyle = options.background || '#161616';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = options.ink || '#fff';
-    ctx.font = 'bold 44px ' + font;
-    ctx.fillText(options.brand || url.hostname, 72, mid - 467, 936);
-    if (picture) {
-      const scale = Math.min(1080 / picture.width, 610 / picture.height);
-      const w = picture.width * scale, h = picture.height * scale;
-      ctx.drawImage(picture, (1080 - w) / 2, mid - 110 - h / 2, w, h);
-    }
-    ctx.font = 'bold 72px ' + font;
-    const lines = [''];
-    for (const word of data.title.trim().split(/\s+/)) {
-      const line = (lines.at(-1) + ' ' + word).trim();
-      if (lines.at(-1) && ctx.measureText(line).width > 936) {
-        if (lines.length === 3) {
-          lines[2] += '…';
-          break;
+  // Images are requested only when the dialog opens. A missing photo or mark
+  // must never block a title-only export, copying, or the other destinations.
+  async function loadPicture(src) {
+    if (!src) return null;
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.referrerPolicy = 'no-referrer';
+    img.src = src;
+    let timer;
+    try {
+      return await Promise.race([img.decode().then(() => img, () => null),
+        new Promise(resolve => { timer = setTimeout(() => resolve(null), 5000); })]);
+    } finally { clearTimeout(timer); }
+  }
+
+  function titleLines(ctx, title, font) {
+    // Fit real text before truncating. Never compress the letters to fit a line.
+    for (let size = 106; size >= 58; size -= 8) {
+      ctx.font = font(size);
+      const lines = [''];
+      for (const word of title.trim().split(/\s+/)) {
+        const line = (lines.at(-1) + ' ' + word).trim();
+        if (lines.at(-1) && ctx.measureText(line).width > 904) lines.push(word);
+        else lines[lines.length - 1] = line;
+      }
+      if (size > 58 && (lines.length > 3 || lines.some(l => ctx.measureText(l).width > 904))) continue;
+      const visible = lines.slice(0, 4);
+      if (lines.length > 4) visible[3] += '…';
+      // Balance the last pair of lines so a short word isn't left on its own.
+      if (visible.length > 1) {
+        const before = visible.length - 2;
+        const words = visible[before].split(' ');
+        const width = text => ctx.measureText(text).width;
+        while (words.length > 1) {
+          const next = words.at(-1) + ' ' + visible.at(-1);
+          if (width(next) >= width(visible[before])) break;
+          words.pop();
+          visible[before] = words.join(' ');
+          visible[before + 1] = next;
         }
-        lines.push(word);
-      } else lines[lines.length - 1] = line;
+      }
+      return { lines: visible, step: Math.round(size * 1.1) };
     }
-    lines.forEach((line, i) => ctx.fillText(line, 72, mid + (picture ? 290 : -100) + i * 83, 936));
-    ctx.font = '38px ' + font;
-    ctx.fillText(url.hostname, 72, mid + 552, 936);
-    return new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.94));
+  }
+
+  // Only the public hostname goes into the JPEG. Copy keeps the caller's URL.
+  function drawCard(canvas, data, options, { picture, mark, original }, story) {
+    const h = story ? 1920 : 1350;
+    canvas.width = 1080;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    const jpeg = () => new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', .95));
+    if (story && original && original.naturalWidth === 1080 && original.naturalHeight === h) {
+      ctx.drawImage(original, 0, 0);
+      return jpeg();
+    }
+
+    const host = new URL(data.url).hostname;
+    const brand = options.brand || host;
+    const style = scope.getComputedStyle(canvas);
+    const font = size => style.fontWeight + ' ' + size + 'px ' + style.fontFamily;
+    const ink = options.ink || '#fff';
+    const bg = options.background || '#161616';
+    const accent = options.accent || ink;
+    const cover = options.layout === 'cover';
+    const bleed = picture && options.layout === 'bleed';
+    const center = cover || options.layout === 'center';
+    const x = center ? 540 : 80;
+    const top = story ? 238 : 86;
+    const foot = h - (story ? 290 : 90);
+    const fit = (img, cx, cy, width, height) => {
+      const scale = Math.min(width / img.naturalWidth, height / img.naturalHeight);
+      const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+      ctx.drawImage(img, cx - w / 2, cy - h / 2, w, h);
+    };
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1080, h);
+    if (bleed) {
+      // Keep more of the wide still in view and fade it into the site's ink.
+      const height = h * .76;
+      const scale = Math.max(1080 / picture.naturalWidth, height / picture.naturalHeight);
+      const w = picture.naturalWidth * scale, ph = picture.naturalHeight * scale;
+      ctx.drawImage(picture, (1080 - w) / 2, (height - ph) / 2, w, ph);
+      const shade = ctx.createLinearGradient(0, 0, 0, height);
+      shade.addColorStop(0, bg);
+      shade.addColorStop(.42, 'transparent');
+      shade.addColorStop(.56, 'transparent');
+      shade.addColorStop(1, bg);
+      ctx.fillStyle = shade;
+      ctx.fillRect(0, 0, 1080, height);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, height, 1080, h - height);
+    }
+    ctx.textAlign = center ? 'center' : 'left';
+    ctx.fillStyle = ink;
+    const caps = text => style.textTransform === 'uppercase' ? text.toUpperCase() : text;
+    if (mark && center) fit(mark, 540, top + 50, 430, 126);
+    else {
+      if (mark) fit(mark, 133, top + 46, 106, 106);
+      ctx.font = font(54);
+      ctx.fillText(caps(brand), x + (mark ? 138 : 0), top + 62, mark ? 780 : 920);
+    }
+    const title = (options.title || data.title).trim();
+    const short = [' — ', ' · ', ' | ', ' - '].reduce((s, sep) =>
+      s.endsWith(sep + brand) ? s.slice(0, -sep.length - brand.length) : s, title);
+    const caption = short.startsWith(brand + ' | ') ? short.slice(brand.length + 3) : short;
+    const showTitle = !picture || (short !== brand && !cover);
+    const { lines, step } = titleLines(ctx, caps(caption), font);
+    const bottom = foot - 122;
+    const base = picture ? bottom - step * (lines.length - 1) : h / 2 - step * (lines.length - 2) / 2;
+    if (showTitle) lines.forEach((line, i) => ctx.fillText(line, x, base + step * i, 920));
+    if (picture && !bleed) {
+      const y = top + 172;
+      const end = showTitle ? base - step - 34 : foot - 90;
+      fit(picture, 540, (y + end) / 2, center ? 920 : 1080, end - y);
+    }
+    ctx.fillStyle = accent;
+    ctx.fillRect(center ? 484 : 80, foot - 66, center ? 112 : 920, 5);
+    ctx.fillStyle = ink;
+    ctx.font = '500 36px ' + scope.getComputedStyle(canvas.parentElement).fontFamily;
+    ctx.fillText(host, x, foot, 920);
+    return jpeg();
   }
 
   // Also usable by sites with custom server-rendered links. No image is loaded until requested.
@@ -130,12 +218,19 @@
       header.append(element('strong', {}, 'Instagram'), close);
       const canvas = element('canvas', { 'aria-label': data.title, role: 'img' });
       const formats = element('div', { class: 'dw-share-formats' });
-      const story = action(t.story + ' 9:16'), post = action(t.post + ' 4:5');
+      const format = (label, ratio) => {
+        const control = action(label, { 'aria-label': label + ' ' + ratio });
+        control.append(element('span', {}, ratio));
+        return control;
+      };
+      const story = format(t.story, '9:16'), post = format(t.post, '4:5');
       formats.append(story, post);
-      const save = action(t.save), send = action(t.send), copy = action(t.copyLink);
+      const save = action(t.save, { 'data-save': '' }), send = action(t.send, { 'data-send': '' });
+      const copy = action(t.copyLink, { 'data-link': '' });
       const status = element('span', { role: 'status' });
       const manual = element('input', { readonly: '', hidden: '', 'aria-label': t.manual });
-      dialog.append(header, canvas, formats, save, send, copy, manual, status, element('small', {}, t.hint));
+      const hint = element('small', {}, t.hint);
+      dialog.append(header, canvas, formats, save, send, copy, manual, status, hint);
       host.append(dialog);
       close.onclick = () => dialog.close();
       dialog.onclose = () => {
@@ -154,23 +249,19 @@
       });
       dialog.showModal();
       const src = options.src ?? doc.querySelector('meta[property="og:image"]')?.content;
-      let picture;
+      const style = scope.getComputedStyle(canvas);
+      const assets = Promise.all([loadPicture(src), loadPicture(options.mark), loadPicture(options.storySrc),
+        doc.fonts?.load(style.fontWeight + ' 54px ' + style.fontFamily, data.title + options.brand).catch(() => {})]);
       async function render(isStory) {
+        hint.hidden = !isStory;
         send.hidden = true;
         save.disabled = story.disabled = post.disabled = true;
         story.setAttribute('aria-pressed', String(isStory));
         post.setAttribute('aria-pressed', String(!isStory));
         try {
-          if (src && picture === undefined) {
-            const img = new Image();
-            img.crossOrigin = 'anonymous';
-            img.referrerPolicy = 'no-referrer';
-            img.src = src;
-            picture = await Promise.race([img.decode().then(() => img, () => null),
-              new Promise(resolve => setTimeout(() => resolve(null), 5000))]);
-          }
+          const [picture, mark, original] = await assets;
           if (!dialog.open) return;
-          const blob = await drawCard(canvas, data, options, picture, isStory);
+          const blob = await drawCard(canvas, data, options, { picture, mark, original }, isStory);
           if (!blob) throw new Error('Image unavailable');
           const name = isStory ? 'story.jpg' : 'post.jpg';
           save.onclick = () => {
@@ -374,8 +465,8 @@
     const url = doc.querySelector('link[rel="canonical"]')?.href;
     const title = doc.querySelector('meta[property="og:title"]')?.content || doc.title;
     if (!url || !title || !scope.DustWaveShareLinks) continue;
-    const { dwShare: icons, brand, background, ink, src, destinations } = host.dataset;
-    mount(host, { title, url }, { icons, compact: true, image: { brand, background, ink, src },
+    const { dwShare: icons, brand, background, ink, src, accent, layout, mark, destinations } = host.dataset;
+    mount(host, { title, url }, { icons, compact: true, image: { brand, background, ink, src, accent, layout, mark },
       destinations: destinations?.split(/\s+/) });
   }
 })(globalThis);
