@@ -15,8 +15,11 @@ quick-start commands.
 - [Software licensing plan](software-licensing-plan.md): Cloudflare adaptation of Entitle, Store checkout integration, and optional ASCII VJ Remix paid-update groundwork.
 - [Licensing implementation record](software-licensing-implementation.md): local distribution remediation, Cloudflare/Stripe probe evidence, Resend ownership and remaining acceptance gates.
 - [macOS touch and Live Activities plan](macos-touch-and-live-activities-plan.md): deferred consumer opportunities, SDK evidence and future execution gates; implementation is on hold.
-- [Reuse review status](reuse-review.md): completed release batches, deferred
-  candidates, the native macOS roadmap and the checklist for resuming the paused work.
+- [Siri and App Intents](reuse-review.md#siri-and-app-intents) covers the paused
+  Mac pilots, live evaluation results and checks required before rollout.
+- [Reuse review status](reuse-review.md) covers completed release batches, deferred
+  candidates, the [native macOS roadmap](reuse-review.md#deferred-native-macos-roadmap)
+  and the checklist for resuming the paused work.
 - [Package references](../README.md#packages): the catalog links to each
   package's README, behavior/failure semantics, public exports, and tests.
 - [Changelog](../CHANGELOG.md): versioned release history.
