@@ -1,7 +1,9 @@
 # Reuse review: shared primitives and consumer migration
 
-Updated October 21, 2026. The third extraction batch is implemented as an additive
-Platform 0.44.0 candidate. Consumer PRs own final checks, rollout and rollback evidence.
+The [native macOS roadmap](#deferred-native-macos-roadmap) was updated
+December 19, 2026. The extraction review below reflects October 21, 2026.
+The third batch was an additive Platform 0.44.0 candidate. Consumer PRs own
+final checks, rollout and rollback evidence.
 
 ## October extraction batch
 
@@ -110,6 +112,57 @@ The following follow-ups were deliberately left outside the completed slices:
   pipeline, screenplay domain model or second speech engine is planned here.
 
 ## Deferred native macOS roadmap
+
+### Siri and App Intents
+
+**Paused December 19, 2026.** The goal is to let people use Siri to run
+existing commands in each Dust Wave app on Apple silicon. The preview stays
+local. No app release, updater feed or consumer pin changed. Keep new actions
+hidden on macOS versions before 27.3 and on unsupported builds. Preserve
+existing deployment targets, Intel support and saved Shortcuts. Grainery and
+commands spanning multiple apps are out of scope.
+
+**Work completed.** Local prototypes added reusable Mac development signing
+and App Intents metadata checks. We compared standard and preview builds for
+Paper and Record and checked eight more apps across SwiftPM, Qt and Tauri.
+Each app owns its actions, permissions, confirmations and state changes.
+Paper's 20-minute snooze and Record's recording status worked through direct
+App Intents tests. Live Siri failed to invoke either pilot action.
+
+**Why we paused.** On December 19 we tested a small signed app, SlateBeacon,
+on one Apple silicon Mac with macOS 27.3 (26C62) and Xcode 27.3 (27C47).
+
+| Check | Observed result |
+| --- | --- |
+| Direct App Intents tests | All 3 passed, including the print preview with a known valid finish. |
+| Live Siri search controls | All 6 returned the expected two matches. |
+| Live Siri custom actions | None of 5 invoked the requested action. All 5 had a confirmed App Intents index. |
+
+Siri said “Done” on three print preview requests after running a search that
+returned zero matches. In one case it searched for the action's name. In
+another it searched for the valid finish label. We removed only the search
+action and repeated the latter request. Siri then reported no available tools
+and made no recorded calls. Direct execution still worked.
+
+We know which action Siri chose. We still cannot tell whether Siri received
+the custom action as a candidate. Apple received the reproduction projects
+(`DiscoveryChecks.zip`) and the test patches and per-turn results
+(`RoutingChecks.zip`) through Feedback Assistant.
+
+**When work resumes**
+
+1. Check Apple's response and any SDK or OS changes. Repeat the SlateBeacon
+   comparison with and without search using the same request and finish.
+   Record indexing, the selected intent, its outcome and the visible result.
+2. Retry Paper's snooze, then Record's read-only status. Require the intended
+   handler to run and verify the actual app state for typed and spoken
+   requests. A “Done” reply or an app launch alone cannot pass this check.
+3. Expand one app at a time. Verify the supported distribution channel,
+   permissions, saved Shortcuts, older macOS behavior and release CI on
+   each signed build. Keep rollback independent. Share runtime code only
+   after tests demonstrate the same need in multiple apps.
+
+### Touch and Live Activities
 
 Decision recorded October 30, 2026: **on hold at the owner's request**.
 Native Mac Live Activities, including preparatory Record changes, an optional
