@@ -185,3 +185,26 @@ and pass a public `url`, `title`, `description` and absolute `image`. Optional
 `imageAlt`, `width` and `height` describe the actual image. The helper escapes
 Open Graph and X tags and rejects malformed or credential-bearing URLs. Callers
 must check publication and choose the public fields before invoking it.
+
+### Image sharing
+
+Pass `image: { brand, background, ink }` for a local Instagram image dialog.
+It reads the published Open Graph image on demand or accepts an explicit
+public `src`. The selected Story or Post can be downloaded, or handed off as
+a file when supported. An unavailable image falls back to title artwork.
+The browser chooses the receiving app. Copy uses the original supplied URL.
+For custom links append `imageButton(host, data, image, labels)` to the row.
+An explicit destinations list now sets order and must include `instagram`
+to show this button. For a single public page with a trusted canonical,
+use a hidden host with `data-dw-share="/assets/share-icons.svg"`, `data-brand`,
+`data-background`, `data-ink` and optional space-separated `data-destinations`.
+Load both scripts deferred. English and Spanish follow the document language.
+
+For static builds with Sharp installed, run
+`node shared/dust-wave-platform/packages/site-shell/bin/preview-assets.mjs _site data-dw-share '#161616'`
+after building. Supply a unique public HTML marker, a background and optionally
+an absolute fallback image URL. Sources must already be in the output folder.
+This produces content-addressed JPEGs and updates only social image metadata.
+Missing files, missing pages or invalid images fail the build. Dynamic sites can
+use `createPreview(sharp, source, background)` or `validatePreview(sharp, bytes)`
+from `@dustwave/site-shell/preview-assets`.

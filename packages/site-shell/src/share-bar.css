@@ -68,3 +68,28 @@
 @container (max-width: 442px) {
   .dw-share-sheet .dw-share > .dw-share-bar { max-width:240px }
 }
+.dw-share-picker [hidden] { display:none !important }
+.dw-share-art {
+  box-sizing:border-box; width:min(94vw,380px); max-height:92dvh; padding:16px;
+  font-size:16px; line-height:1.35; text-align:left; text-transform:none; letter-spacing:normal;
+}
+.dw-share-art canvas {
+  display:block; width:auto; height:min(33dvh,300px); max-width:100%; margin:0 auto 12px;
+}
+.dw-share-art :is(button, input) { box-sizing:border-box; min-width:44px; min-height:44px; margin:0 }
+.dw-share-art > button { display:block; margin-top:8px; width:100%; padding:6px }
+.dw-share-formats { display:flex }
+.dw-share-formats button { flex:1; padding:4px }
+.dw-share-formats [aria-pressed=true] {
+  color:var(--share-surface,Canvas); background:var(--share-ink,CanvasText);
+}
+.dw-share-art :focus-visible { outline:2px solid currentColor; outline-offset:2px }
+.dw-share-art small, .dw-share-art [role=status]:not(:empty) { display:block; margin-top:10px; font-size:14px }
+@container (min-width:265px) and (max-width:555px) {
+  .dw-share > .dw-share-bar:has([data-instagram]):not(.dw-share-subset,.dw-share-inline) {
+    display:grid; grid-template-columns:repeat(6,1fr); max-width:350px; gap:4px 0;
+  }
+  .dw-share > .dw-share-bar:has([data-instagram]) > :is(a,button) { grid-column:auto }
+  .dw-share > .dw-share-bar:has([data-instagram]) > [data-native] { grid-column:span 2; padding:0 }
+  .dw-share-sheet .dw-share > .dw-share-bar:has([data-instagram]) { max-width:264px }
+}

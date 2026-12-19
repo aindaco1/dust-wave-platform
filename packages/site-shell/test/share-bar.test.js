@@ -87,3 +87,17 @@ test('manual copy fallback receives only the supplied URL', async t => {
   await globalThis.DustWaveShareBar.copyLink(data.url, () => assert.fail('no clipboard'), url => results.push(url));
   assert.deepEqual(results, [data.url]);
 });
+
+test('Instagram is opt-in and compact destination order ignores duplicates and unknown keys', () => {
+  const { document } = parseHTML('<html lang="es"><body><section></section></body></html>');
+  const host = document.querySelector('section');
+  mount(host, data, { icons });
+  assert.equal(host.querySelector('[data-instagram]'), null);
+  mount(host, data, { icons, compact: true, image: true, destinations: ['email', 'instagram', 'invalid', 'x', 'email'] });
+  const bar = host.querySelector('.dw-share-bar');
+  assert.equal(bar.children.length, 5);
+  assert.equal(bar.children[1].dataset.network, 'email');
+  assert.equal(bar.children[2].getAttribute('aria-label'), 'Preparar imagen para Instagram');
+  assert.equal(bar.children[3].dataset.network, 'x');
+  assert.ok(bar.lastChild.hasAttribute('data-copy'));
+});

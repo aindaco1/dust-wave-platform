@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.76.0 - 2026-12-19
+
+- Site Shell 0.10.0 adds optional Instagram artwork, ordered destinations, canonical-page sharing and build-time validation of large social previews.
+
 ## 0.75.0 - 2026-12-18
 
 - Site Shell 0.9.0 adds a compact share dialog, a destination filter, reusable copy fallback and server-rendered social cards. Existing share bars keep their defaults.
