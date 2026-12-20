@@ -14,6 +14,7 @@ the packages the project needs. There is no shared application runtime.
 | Local publisher drain | `node-core/server-drain` (Node only) | Scheduling, HTTP routes, active work and host termination policy |
 | Pre-Node runtime bootstrap | `node-core/bin/node-runtime.sh` (Bash) | Accepted version floors, search order and failure copy |
 | Stable rendering and text scaling | `test-core/rendering` | Routes, viewport sizes, product markup and layout assertions |
+| Field help and composite descriptions | `admin-shell/field-help-browser` | Localized explanations, labels and CSS |
 | Admin fetch, tabs, dirty controls, navigation guard, Turnstile sizing | `admin-shell/api-client`, `tabs`, `dirty-controls`, `unsaved-changes`, `turnstile` (TypeScript declarations included) | Routes, CSRF token source, dirty state, confirmation text, storage availability, styling |
 | Validate incoming request bodies | `worker-core/request-validation` | Body budget, schema, authorization, route response |
 | Bound upstream response bytes or JSON | `worker-core/response-body` | Response budget and schema; upstream transport |

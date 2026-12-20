@@ -1,6 +1,6 @@
 {
   "name": "@dustwave/admin-shell",
-  "version": "0.24.0",
+  "version": "0.25.0",
   "type": "module",
   "exports": {
     "./appearance-browser": "./src/appearance-browser.js",
@@ -21,6 +21,7 @@
       "types": "./src/marketing-assets.d.ts",
       "default": "./src/marketing-assets.js"
     },
+    "./field-help-browser": "./src/field-help-browser.js",
     "./multi-item-input-browser": "./src/multi-item-input-browser.js",
     "./passwordless-session": "./src/passwordless-session.js",
     "./table-rows-browser": "./src/table-rows-browser.js",

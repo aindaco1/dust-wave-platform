@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.78.0 - 2026-12-20
+
+- Admin Shell 0.25.0 shares accessible field descriptions and tooltip controls for static and dynamically rendered dashboards. Consumers supply their labels, help text and styles.
+
 ## 0.77.0 - 2026-12-19
 
 - Site Shell 0.11.0 spaces sharing controls, adapts the image dialog to wide screens, and supports site typography, artwork layouts, marks and prepared Stories.
