@@ -9,6 +9,39 @@ Pool and Store retain their domain-specific URL and dashboard adapters.
 The package also exposes a [passwordless session coordinator](src/passwordless-session.js)
 and [confirmation-dialog controls](src/confirmation-dialog.js) for consumer UI adapters.
 
+## Field help
+
+Load `@dustwave/admin-shell/field-help-browser` before the dashboard. Mount once per
+document. The returned function creates a span containing a button and tooltip.
+Place it next to the field label so pressing the button never activates the field.
+
+```js
+const { mount, describe, describeGroup } = DustWaveAdminShellFieldHelp;
+const createHelp = mount(document);
+const help = createHelp({ label: localizedButtonName, text: explanation, control: input });
+if (help) {
+  label.after(help);
+  describe(picker, help.dataset.adminHelpId);
+}
+```
+
+Blank help returns `null`. Text is inserted literally. Supply a unique `id` only
+for an existing external reference. `describe` appends one ID without replacing
+validation messages. `describeGroup(container, id, label)` also describes the
+current inputs, selects, textareas and textboxes and names an unlabeled group.
+
+Default classes are `admin-settings__help`, `admin-settings__help-button`,
+`admin-settings__help-icon` and `admin-settings__help-tooltip`. Use `className`
+on creation for an extra wrapper class. Static buttons with the same class
+and a single `aria-describedby` pointing to a tooltip work too. Missing targets
+are ignored. Style the open tooltip with `.is-visible` and respect `hidden`
+on dismissal. The controller handles hover, focus, tap, Escape and repositioning.
+
+For detached tooltips pass `{ portal: document.body, buttonClass, tooltipClass,
+iconClass }` to `mount`. The factory then returns the button alone. Give the
+tooltip fixed positioning and viewport-constrained dimensions in the site CSS.
+Mounting again returns the original factory and keeps its options.
+
 ## Multi-item input
 
 Load `@dustwave/admin-shell/multi-item-input-browser` before the dashboard script. Call
