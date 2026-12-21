@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.79.0 - 2026-12-21
+
+- Finder Quick Action builder 0.1.0 generates and verifies Automator workflows and can install them in the user's Services folder. Consumers supply the worker, icon and file types.
+
 ## 0.78.0 - 2026-12-20
 
 - Admin Shell 0.25.0 shares accessible field descriptions and tooltip controls for static and dynamically rendered dashboards. Consumers supply their labels, help text and styles.
