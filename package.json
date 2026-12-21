@@ -1,6 +1,6 @@
 {
   "name": "@dustwave/platform-workspace",
-  "version": "0.78.0",
+  "version": "0.79.0",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -12,7 +12,7 @@
     "check": "npm run security:secrets && npm run security:audit && npm test",
     "security:secrets": "node scripts/scan-tracked-secrets.mjs",
     "security:audit": "node scripts/audit-dependencies.mjs",
-    "test": "node --test packages/*/test/*.test.js scripts/*.test.mjs && npm run test:recipes",
+    "test": "node --test packages/*/test/*.test.js scripts/*.test.mjs && python3 -B -m unittest discover -s tools/macos-quick-action && npm run test:recipes",
     "verify:inventory-expiry": "node packages/inventory-core/verification/check-expiry.mjs",
     "test:recipes": "node scripts/test-recipes.mjs",
     "test:recipes:jekyll": "node scripts/test-recipes.mjs --jekyll"

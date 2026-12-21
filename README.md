@@ -55,6 +55,10 @@ to this development tool and stay outside consumer builds.
 
 ## Desktop and display tooling
 
+The [Finder Quick Action builder](tools/macos-quick-action/README.md) (0.1.0)
+creates a ready-to-copy Automator workflow from a small manifest, an icon
+and a consumer-owned worker.
+
 [`support/`](support/README.md) shares Foundation-only reviewed-report primitives for iOS 17+ and macOS 13+. [`qt/`](qt/README.md) provides bounded Qt report delivery and a Sparkle bridge.
 
 [`desktop/`](desktop/README.md) shares signed Sparkle updates and reviewed diagnostic transport for macOS 13+ consumers, independently of the speech package. [`tools/macos-display`](tools/macos-display/README.md) is separately GPL-3.0 licensed, test-only display tooling; never bundle it in an app.

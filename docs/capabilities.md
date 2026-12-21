@@ -6,6 +6,7 @@ the packages the project needs. There is no shared application runtime.
 
 | Need | Existing entry | Consumer-owned decisions |
 | --- | --- | --- |
+| Finder Quick Action registration, launcher, icon and installation | [`tools/macos-quick-action`](../tools/macos-quick-action/README.md) | Menu name, accepted file types, artwork, worker, prompts and conversion policy |
 | Responsive sharing, SMS, email, native sharing and copying | `site-shell/share-bar-browser`, `site-shell/share-links-browser` | Public URL, referral rules, title, text, labels and brand styling |
 | Retryable classic SDK loading | `site-shell/script-loader-browser` | URL, marker, SDK lookup, CSP and error copy |
 | Async editor target identity | `admin-shell/editor-media` | Block/gallery models, attachment, selection tickets and mutation |
