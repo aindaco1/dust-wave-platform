@@ -27,7 +27,7 @@ jobs:
       - run: npm run verify:inventory-expiry
 
   native:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 20
     strategy:
       matrix:
