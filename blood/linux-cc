@@ -1,0 +1,15 @@
+#!/bin/sh
+# Blood 0.0.20 forbids inline assembly in fetched C sources. Select ui_linux.h's
+# no-assembly path for the host and pass its desktop libraries to the linker.
+set -eu
+cc=${CLANG:-clang-19}
+case "$1" in
+    @*.rsp)
+        exec "$cc" "$@" -lwayland-client -lxkbcommon -lxcb -lxcb-randr \
+            -lwgpu_native -lharfbuzz -lfontconfig -lfreetype
+        ;;
+esac
+case "$*" in
+    */.blood/pkgs/*/linux/*_linux.c*) exec "$cc" -U__ELF__ "$@" ;;
+esac
+exec "$cc" "$@"

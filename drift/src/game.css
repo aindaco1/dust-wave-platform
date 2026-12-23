@@ -1,0 +1,38 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #11152d; color: #fff; font: 600 16px/1.35 system-ui, sans-serif; user-select: none; }
+canvas { display: block; width: 100vw; height: 100dvh; touch-action: none; outline: none; }
+header, main { position: fixed; inset-inline: 0; pointer-events: none; }
+header {
+  display: flex; align-items: center; gap: 16px; top: 0;
+  padding: calc(env(safe-area-inset-top) + 20px) max(5vw, env(safe-area-inset-right), env(safe-area-inset-left)) 0;
+}
+h1 { margin: 0 auto 0 0; font: italic 950 clamp(16px, 3vw, 29px)/1 system-ui; text-transform: uppercase; letter-spacing: -.03em; }
+h1::before { content: ''; display: inline-block; width: .48em; height: .8em; margin-right: .34em; transform: skewX(-25deg); border-inline: .14em solid #58efff; }
+#score { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: clamp(16px, 2vw, 21px); }
+#score::before { content: '★'; vertical-align: -.05em; margin-right: .32em; color: #ffda55; font-size: 1.3em; }
+main {
+  bottom: 0; padding: 6vh 12px calc(4vh + env(safe-area-inset-bottom)); text-align: center;
+  background: linear-gradient(transparent, #100d32ed 40%); text-shadow: 0 2px 5px #171441;
+}
+p { margin: 0 auto 12px; }
+#controls { color: #d4d2ff; margin: 16px 0 0; font-size: 14px; }
+button {
+  pointer-events: auto; font: inherit; cursor: pointer; color: #101331; background: #72f6ff;
+  padding: 14px 36px; border: none; border-radius: 32px; min-height: 44px; font-weight: 800;
+}
+button:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+button:hover { filter: brightness(1.15); }
+#pause { padding: 0; width: 44px; background: #ffffff26; }
+#pause::after { content: ''; display: block; margin: auto; width: 5px; height: 16px; border-inline: 4px solid white; }
+@media (max-height: 550px) {
+  header { padding-top: max(6px, env(safe-area-inset-top)); }
+  main { padding-bottom: max(8px, env(safe-area-inset-bottom)); font-size: 14px; }
+  #controls { margin-top: 6px; font-size: 12px; }
+  p { margin-bottom: 6px; }
+  button { padding-block: 8px; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  main:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 20px; }
+  p { margin: 0; }
+  #controls { display: none; }
+}

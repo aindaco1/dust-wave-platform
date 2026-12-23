@@ -1,0 +1,33 @@
+{
+  "name": "@dustwave/drift",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4 <23 || >=24.22.1 <25 || >=26.12.1 <27"
+  },
+  "scripts": {
+    "dev": "vite",
+    "test": "tsc --noEmit && node --test test/*.test.mjs",
+    "build": "tsc --noEmit && vite build",
+    "doctor": "drift-package doctor",
+    "desktop": "npm run build && drift-package run",
+    "package": "npm run build && node targets.mjs build",
+    "steam": "node targets.mjs steam"
+  },
+  "dependencies": {
+    "@driftengine/core": "4.28.0"
+  },
+  "devDependencies": {
+    "@driftengine/native-host": "4.25.0",
+    "@driftengine/package": "4.25.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.5"
+  },
+  "overrides": {
+    "tar@7": "8.2.0",
+    "glob@10": "15.0.10",
+    "minimatch@9 || 10": "11.0.22",
+    "semver@7": "7.8.6"
+  }
+}

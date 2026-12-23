@@ -1,0 +1,16 @@
+namespace starter
+
+test "the switch accepts keyboard and accessibility activation at minimum size" {
+    let app = Settings {}
+    let scene = ui.Scene.new<Msg>(480.0, 320.0)
+    let shell = ui.FakeShell {}
+    let _ = scene.step(app, mut shell, ui.OutlineText {})
+    scene.input(mut app, .Key { key: .Tab })
+    scene.input(mut app, .Key { key: .Space })
+    assert !app.dark
+    let _ = scene.step(app, mut shell, ui.OutlineText {})
+    scene.input(mut app, .Activate { id: ui.key("root").child("settings").child("dark").child("action") })
+    assert app.dark
+    scene.input(mut app, .Key { key: .Char { ch: 'q' }, mods: ui.Mods { cmd: true } })
+    assert scene.quit
+}
