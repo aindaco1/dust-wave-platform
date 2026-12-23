@@ -65,3 +65,12 @@ not generate titles, infer boundaries, access storage, or call a model.
 See the [public exports](package.json), [source contracts](src/), and
 [behavior tests](test/). Follow the shared
 [consumer adoption guide](../../docs/consumer-adoption.md) when updating a pin.
+
+## Caption measurements
+
+`inspectCaptions` accepts plain visible text with start and end in milliseconds.
+It preserves input order, flags both sides of overlaps and reports nonmonotonic
+starts, timeline overflow, grapheme counts by cue, longest line and reading rate.
+It rejects nonfinite or nonpositive intervals. Line breaks count as one space.
+Supply an optional media duration. Consumers strip markup and decide which
+thresholds and warnings fit their language, screen and output format.

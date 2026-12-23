@@ -1,6 +1,6 @@
 {
   "name": "@dustwave/timed-text",
-  "version": "0.11.2",
+  "version": "0.12.0",
   "type": "module",
   "exports": {
     "./alignment": {
@@ -34,6 +34,10 @@
     "./confidence": {
       "types": "./src/confidence.d.ts",
       "default": "./src/confidence.js"
+    },
+    "./caption-metrics": {
+      "types": "./src/caption-metrics.d.ts",
+      "default": "./src/caption-metrics.js"
     }
   },
   "engines": {
