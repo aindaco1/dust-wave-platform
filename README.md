@@ -55,6 +55,21 @@ to this development tool and stay outside consumer builds.
 
 ## Desktop and display tooling
 
+Run `npm run drift:new -- ../star-run` for a playable [DriftEngine game](drift/README.md)
+on the web, desktop, Android and iOS. The game module (0.1.0) shares one
+fixed-step loop, keyboard, controller and touch input, and packaging commands
+for all seven Drift targets and Steam depot preparation.
+
+Run `npm run blood:new -- ../field-notes` to start a native desktop app for
+Apple Silicon macOS or Linux. The [Blood module](blood/README.md) (0.1.0)
+pins the pre-alpha toolchain and UI dependencies and includes a tested
+window, an appearance switch and update progress.
+
+Run `npm run gpui:new -- ../field-notes` to start a Rust desktop app for macOS,
+Windows and Linux. The [GPUI module](gpui/README.md) (0.1.0) provides native
+window setup, keyboard navigation, accessible buttons and update progress.
+The new app owns its views, data and releases.
+
 The [Finder Quick Action builder](tools/macos-quick-action/README.md) (0.1.0)
 creates a ready-to-copy Automator workflow from a small manifest, an icon
 and a consumer-owned worker.

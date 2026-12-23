@@ -1,0 +1,23 @@
+namespace desktop
+
+/// Bytes for a single attempt. A missing or zero total is indeterminate.
+@derive(Copy)
+pub struct UpdateProgress {
+    pub total: u64 = 0
+    pub downloaded: u64 = 0
+}
+
+pub fn UpdateProgress.advance(mut p: UpdateProgress, bytes: u64) {
+    p.downloaded = std.u64.saturating_add(p.downloaded, bytes)
+}
+
+/// The floored percentage is a display hint, never authorization to install.
+pub fn UpdateProgress.percentage(p: UpdateProgress) -> Option<u64> {
+    if p.total == 0 { return .None }
+    if p.downloaded >= p.total { return .Some(100u64) }
+    let product = std.u64.mul_wide(p.downloaded, 100u64)
+    let (percent, _) = try { std.u64.div_rem_wide(product, p.total)? } catch {
+        std.DivByZero { .. } | std.Overflow { .. } => return .None
+    }
+    .Some(percent)
+}

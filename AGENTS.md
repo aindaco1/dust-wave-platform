@@ -13,6 +13,19 @@ model installation, storage, or product formatting policy. See
 
 `qt/` is the CMake exception for bounded Qt report delivery and a small macOS Sparkle bridge. Keep product UI, report persistence and installation policy outside it. Run its CTest suite and the consumer's updater policy tests.
 
+`gpui/` is a standalone Rust crate and starter for GPUI desktop consumers.
+Keep product views, storage, update installation, reporting and releases in
+the app. From `gpui/`, run `cargo test --locked --all-targets` and use
+`node --test create.test.mjs` to verify the committed starter.
+
+`blood/` is a standalone Blood workspace for native desktop apps. Keep the
+shared package free of product state and service policy. Follow
+`blood/README.md` for toolchain setup, workspace tests and the generated app check.
+
+`drift/` is an isolated npm project for DriftEngine games. Keep rules, art,
+store IDs and release authority in the consumer. From `drift/`, run `npm ci`,
+`npm test`, `npm run build` and `node --test create.test.mjs` for the committed starter.
+
 `packages/node-core/` is the Node-only exception for subprocess lifecycle, local
 server drain and pre-Node shell bootstrap. Executable selection, environment,
 version floors, error copy and deployment authority stay in consumers. Browser

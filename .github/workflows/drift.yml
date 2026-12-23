@@ -1,0 +1,90 @@
+name: Drift games
+
+on:
+  pull_request:
+    paths: &paths
+      - 'drift/**'
+      - '.github/workflows/drift.yml'
+      - 'scripts/create-desktop-app.mjs'
+      - 'scripts/check-desktop-consumer.mjs'
+      - 'packages/test-core/src/consumer-pin.js'
+  push:
+    branches: [main]
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: drift-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  game:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            targets: linux-x64 native-linux-x64 android
+          - os: macos-latest
+            targets: mac-arm64 mac-x64 ios
+          - os: windows-latest
+            targets: win-x64
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: drift
+        shell: bash
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '22.23.4'
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Verify the pinned consumer and prepare Android
+        if: runner.os == 'Linux'
+        run: |
+          node --test create.test.mjs
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          JAVA_HOME="$JAVA_HOME_21_X64" node_modules/.bin/drift-package bootstrap --target=android
+      - name: Prepare XcodeGen
+        if: runner.os == 'macOS'
+        run: node_modules/.bin/drift-package bootstrap --target=ios
+      - name: Package the same web build for each target
+        env:
+          TARGETS: ${{ matrix.targets }}
+        run: |
+          for target in $TARGETS; do
+            node targets.mjs build "$target"
+          done
+      - name: Verify the native Linux package draws a frame
+        if: runner.os == 'Linux'
+        env:
+          DRIFT_STARTUP_REPORT: '1'
+          SDL_AUDIODRIVER: dummy
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libvulkan1 xvfb xauth
+          # Use the Electron build's software Vulkan driver only for this headless check.
+          export VK_ICD_FILENAMES="$PWD/out/linux-x64/linux-unpacked/vk_swiftshader_icd.json"
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/xdg"
+          mkdir -m 700 "$XDG_RUNTIME_DIR"
+          export LOG="$RUNNER_TEMP/native.log"
+          timeout 180s xvfb-run -a bash -e <<'CHECK' || { tail -c 1500 "$LOG"; exit 1; }
+          out/native-linux-x64/startrail/startrail >"$LOG" 2>&1 &
+          pid=$!
+          trap "kill $pid 2>/dev/null || true" EXIT
+          until grep -q "first frame after" "$LOG"; do
+            kill -0 "$pid"
+            sleep 1
+          done
+          CHECK
+          grep -F "first frame after" "$LOG"

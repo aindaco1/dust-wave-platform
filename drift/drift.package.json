@@ -1,0 +1,13 @@
+{
+  "id": "dev.example.startrail",
+  "name": "Star Trail",
+  "entry": "dist/index.html",
+  "native": { "entry": "src/game.ts" },
+  "backend": { "webgpu": "prefer", "allowSoftwareRenderer": false },
+  "splash": { "show": false },
+  "background": "#11152d",
+  "targets": ["linux-x64", "native-linux-x64", "win-x64", "mac-arm64", "mac-x64", "android", "ios"],
+  "steam": { "appId": null },
+  "android": { "permissions": [], "cleartextTraffic": false },
+  "ios": { "usage": {} }
+}

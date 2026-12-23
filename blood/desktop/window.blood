@@ -1,0 +1,23 @@
+namespace desktop
+
+@derive(Copy)
+pub enum Mode { Interactive, Smoke }
+
+/// Open a standard desktop window. Keep the host capability at the app boundary.
+pub fn run<A: ui.App<Msg>, Msg: std.Clone>(title: str, mut app: A, mode: Mode) -> u8 needs { ui.WindowHost } {
+    let width = 960.0
+    let height = 640.0
+    let window = ui.Window.open(width, height, title, .Dark, .Standard { min_w_pt: 480.0, min_h_pt: 320.0 })
+    if !window.is_open() { return 2u8 }
+    defer window.close()
+    let scene = ui.Scene.new<Msg>(width, height)
+    match mode {
+        .Interactive => window.run_app(mut scene, mut app, 16u64)
+        .Smoke => {
+            let frame = scene.step_host(app, mut window)
+            if frame is ui.engine.FrameKind.Idle { return 3u8 }
+            let _ = window.present(mut scene, frame, false)
+        }
+    }
+    0u8
+}
