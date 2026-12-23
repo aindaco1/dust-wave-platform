@@ -55,6 +55,11 @@ to this development tool and stay outside consumer builds.
 
 ## Desktop and display tooling
 
+Run `npm run drift:new -- ../star-run` for a playable [DriftEngine game](drift/README.md)
+on the web, desktop, Android and iOS. The game module (0.1.0) shares one
+fixed-step loop, keyboard, controller and touch input, and packaging commands
+for all seven Drift targets and Steam depot preparation.
+
 Run `npm run blood:new -- ../field-notes` to start a native desktop app for
 Apple Silicon macOS or Linux. The [Blood module](blood/README.md) (0.1.0)
 pins the pre-alpha toolchain and UI dependencies and includes a tested

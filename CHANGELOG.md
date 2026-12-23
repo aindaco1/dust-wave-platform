@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.82.0 - 2026-12-23
+
+- Drift games 0.1.0 adds a playable TypeScript starter with a shared fixed-step loop, keyboard, touch and controller input, web and app builds, and Steam depot preparation. Run `npm run drift:new -- ../star-run`.
+
 ## 0.81.0 - 2026-12-23
 
 - Blood desktop 0.1.0 starts pinned macOS and Linux apps with native window defaults, keyboard controls, a first-frame check and update progress. Run `npm run blood:new -- ../field-notes`. Blood and GPUI now share the setup and verification of the Platform submodule.

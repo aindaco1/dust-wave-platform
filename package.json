@@ -1,6 +1,6 @@
 {
   "name": "@dustwave/platform-workspace",
-  "version": "0.81.0",
+  "version": "0.82.0",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -10,6 +10,7 @@
     "audit:consumers": "node scripts/audit-consumers.mjs",
     "blood:new": "node blood/create.mjs",
     "design:references": "node tools/design-references.mjs",
+    "drift:new": "node drift/create.mjs",
     "gpui:new": "node gpui/create.mjs",
     "check": "npm run security:secrets && npm run security:audit && npm test",
     "security:secrets": "node scripts/scan-tracked-secrets.mjs",

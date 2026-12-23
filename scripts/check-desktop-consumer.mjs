@@ -11,6 +11,20 @@ if (contract.bloodVersion !== undefined) {
   const { desktopVersion } = await import('../blood/version.mjs');
   assert.equal(desktopVersion(resolve(root, 'shared/dust-wave-platform/blood')), contract.bloodVersion, 'Blood desktop version');
 }
+if (contract.driftVersion !== undefined) {
+  const json = path => JSON.parse(readFileSync(resolve(root, path), 'utf8'));
+  const drift = json('shared/dust-wave-platform/drift/package.json');
+  assert.equal(drift.version, contract.driftVersion, 'Drift module version');
+  const app = json('package.json');
+  const lock = json('package-lock.json');
+  for (const group of ['dependencies', 'devDependencies']) {
+    for (const [name, version] of Object.entries(drift[group])) {
+      if (!name.startsWith('@driftengine/')) continue;
+      assert.equal(app[group]?.[name], version, `${name} declaration`);
+      assert.equal(lock.packages[`node_modules/${name}`]?.version, version, `${name} locked version`);
+    }
+  }
+}
 if (contract.desktopVersion) {
   assert.equal(readFileSync(resolve(root, 'shared/dust-wave-platform/desktop/VERSION'), 'utf8').trim(), contract.desktopVersion);
 }

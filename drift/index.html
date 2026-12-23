@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#11152d">
+    <link rel="icon" href="data:,">
+    <title>Star Trail</title>
+    <link rel="stylesheet" href="./src/game.css">
+  </head>
+  <body>
+    <canvas tabindex="0" aria-label="Flight course" aria-describedby="controls"></canvas>
+    <header>
+      <h1></h1>
+      <span id="score" role="status"></span>
+      <button id="pause" hidden aria-label="Pause" title="Pause (P)"></button>
+    </header>
+    <main>
+      <p role="status" id="status">Preparing the course…</p>
+      <button id="play" hidden></button>
+      <p id="controls">Steer with ← →, A / D or tap either side</p>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

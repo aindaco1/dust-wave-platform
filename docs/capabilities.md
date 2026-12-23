@@ -8,6 +8,7 @@ the packages the project needs. There is no shared application runtime.
 | --- | --- | --- |
 | Rust desktop app for macOS, Windows and Linux | [GPUI starter and crate](../gpui/README.md) | App identity, views, state, updates, diagnostics and distribution |
 | Blood desktop app for Apple Silicon macOS and Linux | [Blood starter and desktop package](../blood/README.md) | Views, state, extra capabilities, updates, diagnostics and distribution |
+| DriftEngine game for web, Windows, macOS, Linux, Android and iOS | [Game starter, runtime and packaging](../drift/README.md) | Gameplay, artwork, saves, permissions, store IDs, signing and distribution |
 | Finder Quick Action registration, launcher, icon and installation | [`tools/macos-quick-action`](../tools/macos-quick-action/README.md) | Menu name, accepted file types, artwork, worker, prompts and conversion policy |
 | Responsive sharing, SMS, email, native sharing and copying | `site-shell/share-bar-browser`, `site-shell/share-links-browser` | Public URL, referral rules, title, text, labels and brand styling |
 | Retryable classic SDK loading | `site-shell/script-loader-browser` | URL, marker, SDK lookup, CSP and error copy |

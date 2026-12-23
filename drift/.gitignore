@@ -1,0 +1,13 @@
+node_modules/
+dist/
+out/
+.driftengine/
+.DS_Store
+.env
+.env.*
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.mobileprovision
+steam_appid.txt
