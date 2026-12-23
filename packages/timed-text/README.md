@@ -65,3 +65,21 @@ not generate titles, infer boundaries, access storage, or call a model.
 See the [public exports](package.json), [source contracts](src/), and
 [behavior tests](test/). Follow the shared
 [consumer adoption guide](../../docs/consumer-adoption.md) when updating a pin.
+
+## Caption measurements
+
+`inspectCaptions` accepts plain visible text with start and end in milliseconds.
+It preserves input order, flags both sides of overlaps and reports nonmonotonic
+starts, timeline overflow, grapheme counts by cue, longest line and reading rate.
+It rejects nonfinite or nonpositive intervals. Line breaks count as one space.
+Supply an optional media duration. Consumers strip markup and decide which
+thresholds and warnings fit their language, screen and output format.
+
+The synthetic line-expansion case uses only aggregate lengths from
+[YouTube-Commons](https://huggingface.co/datasets/PleIAs/YouTube-Commons)
+at revision 9addbabbfcd7409acbcd11a3b59ec2aef6da7eb0. In cctube_0.parquet,
+pair transcription_language en and es by video_id, keep English character_count
+at least 500 and positive Spanish counts, and sort es/en ratios. Among 21 pairs,
+the median was 1.0741 and the observation at floor(0.90 × (n−1)) was 1.1340.
+These are whole-transcript ratios from a small convenience sample. Use them
+to stress synthetic lines only. They cannot validate translations or timings.

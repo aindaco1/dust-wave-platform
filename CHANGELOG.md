@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.83.0 - 2026-12-23
+
+- Timed text 0.12.0 measures visible characters, line length and reading speed and flags out-of-order, overlapping and out-of-bounds cues. Apps choose which warnings to show.
+- The local [Common Voice benchmark](tools/common-voice/README.md) compares English and Spanish recognition with optional Auto Subtitle language repair. It accepts an authorized local sample or synthesized test clips and includes no recordings.
+- An English-to-Spanish line expansion test uses aggregate character counts from YouTube-Commons.
+
 ## 0.82.0 - 2026-12-23
 
 - Drift games 0.1.0 adds a playable TypeScript starter with a shared fixed-step loop, keyboard, touch and controller input, web and app builds, and Steam depot preparation. Run `npm run drift:new -- ../star-run`.
