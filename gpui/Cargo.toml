@@ -1,0 +1,14 @@
+[package]
+name = "dustwave-gpui"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Desktop application startup and update progress for GPUI"
+
+[dependencies]
+gpui = "=0.3.0"
+gpui_platform = { version = "=0.3.0", default-features = false, features = ["font-kit", "wayland", "x11", "runtime_shaders"] }
+
+[dev-dependencies]
+gpui = { version = "=0.3.0", features = ["test-support"] }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.80.0 - 2026-12-23
+
+- GPUI 0.1.0 starts pinned Rust desktop apps with native window defaults, keyboard navigation, accessible controls and update progress. Run `npm run gpui:new -- ../field-notes` to create a standalone consumer.
+
 ## 0.79.0 - 2026-12-21
 
 - Finder Quick Action builder 0.1.0 generates and verifies Automator workflows and can install them in the user's Services folder. Consumers supply the worker, icon and file types.

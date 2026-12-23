@@ -13,3 +13,4 @@ desktop/.swiftpm/
 support/.build/
 support/.swiftpm/
 qt/build/
+gpui/target/

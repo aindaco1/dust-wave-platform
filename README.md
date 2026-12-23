@@ -55,6 +55,11 @@ to this development tool and stay outside consumer builds.
 
 ## Desktop and display tooling
 
+Run `npm run gpui:new -- ../field-notes` to start a Rust desktop app for macOS,
+Windows and Linux. The [GPUI module](gpui/README.md) (0.1.0) provides native
+window setup, keyboard navigation, accessible buttons and update progress.
+The new app owns its views, data and releases.
+
 The [Finder Quick Action builder](tools/macos-quick-action/README.md) (0.1.0)
 creates a ready-to-copy Automator workflow from a small manifest, an icon
 and a consumer-owned worker.

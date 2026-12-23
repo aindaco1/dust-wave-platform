@@ -13,6 +13,11 @@ model installation, storage, or product formatting policy. See
 
 `qt/` is the CMake exception for bounded Qt report delivery and a small macOS Sparkle bridge. Keep product UI, report persistence and installation policy outside it. Run its CTest suite and the consumer's updater policy tests.
 
+`gpui/` is a standalone Rust crate and starter for GPUI desktop consumers.
+Keep product views, storage, update installation, reporting and releases in
+the app. From `gpui/`, run `cargo test --locked --all-targets` and use
+`node --test create.test.mjs` to verify the committed starter.
+
 `packages/node-core/` is the Node-only exception for subprocess lifecycle, local
 server drain and pre-Node shell bootstrap. Executable selection, environment,
 version floors, error copy and deployment authority stay in consumers. Browser

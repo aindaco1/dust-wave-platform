@@ -1,0 +1,66 @@
+name: GPUI
+
+on:
+  pull_request:
+    paths: &paths
+      - 'gpui/**'
+      - '.github/workflows/gpui.yml'
+      - 'scripts/check-desktop-consumer.mjs'
+      - 'packages/test-core/src/consumer-pin.js'
+  push:
+    branches: [main]
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gpui-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest, windows-latest]
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: gpui
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/gpui/target
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '24.22.1'
+      - name: Install Wayland, X11 and virtual display dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libfontconfig-dev libwayland-dev \
+            libxkbcommon-dev libxcb1-dev libxkbcommon-x11-dev libvulkan1 \
+            mesa-vulkan-drivers fonts-dejavu-core xauth xvfb
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked --all-targets
+      - name: Build and test a new pinned app
+        run: node --test create.test.mjs
+      - name: Render the first frame and close on Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          cargo build --locked --example starter
+          starter="$CARGO_TARGET_DIR/debug/examples/starter"
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/xdg"
+          mkdir -m 700 "$XDG_RUNTIME_DIR"
+          timeout 30 xvfb-run -a "$starter" --smoke-test | grep -F 'Rendered first frame'
+          status=0
+          env -u WAYLAND_DISPLAY -u DISPLAY timeout 10 "$starter" --smoke-test || status=$?
+          test "$status" = 1
