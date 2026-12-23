@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { assertConsumerPin } from '../packages/test-core/src/consumer-pin.js';
 
-const root = resolve(process.argv[2] || '.');
+// Git expands Windows 8.3 directory aliases, including the runner's temporary directory.
+const root = realpathSync.native(process.argv[2] || '.');
 const contract = JSON.parse(readFileSync(resolve(root, process.argv[3] || 'platform-desktop.json'), 'utf8'));
 assertConsumerPin({ root, expectedCommit: contract.commit, packages: contract.packages });
 if (contract.bloodVersion !== undefined) {
