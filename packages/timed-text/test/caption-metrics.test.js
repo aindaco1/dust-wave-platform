@@ -20,3 +20,15 @@ test('paired translations can cross a reading threshold at identical timings', (
   assert.ok(rate('Meet us by the back door.') < 20);
   assert.ok(rate('Nos vemos junto a la puerta de la parte de atrás.') > 17);
 });
+
+test('translated length stress just beyond the two-line budget', () => {
+  // Approximate 90th percentile length ratio from the paired metadata sample.
+  // This checks display pressure only. There is no inference about cue timing.
+  const en = 'a'.repeat(38);
+  const es = 'ñ'.repeat(Math.round(en.length * 1.134));
+  const [first, second] = inspectCaptions([en,es].map((line,i) =>
+    ({ start: i*5000, end: (i+1)*5000, text: line+'\n'+line })));
+  assert.equal(first.longestLine, 38);
+  assert.equal(second.longestLine, 43);
+  assert.ok(first.charactersPerSecond < 17 && second.charactersPerSecond > 17);
+});
