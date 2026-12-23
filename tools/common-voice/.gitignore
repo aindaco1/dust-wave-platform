@@ -1,0 +1,7 @@
+.build/
+.swiftpm/
+__pycache__/
+clips/
+*.tsv
+*.mp3
+*.wav

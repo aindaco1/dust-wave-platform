@@ -37,6 +37,11 @@ bash scripts/test-native-version.sh 0.15.5 # also 0.15.6 and 0.15.7
 node scripts/check-native-consumers.mjs --root /path/to/checkouts
 ```
 
+The optional [English and Spanish speech benchmark](../tools/common-voice/README.md)
+runs the local Parakeet path against a Common Voice sample or generated test
+audio. An installed Auto Subtitle engine can also measure its language repairs.
+This check runs separately from SwiftPM tests and never fetches a corpus.
+
 The cohort check requires all four consumer gitlinks and checkout revisions to
 match this Platform commit, verifies every declared FluidAudio version and
 lockfile, and checks SwiftPM links. It does not fetch, stage, build, release,
