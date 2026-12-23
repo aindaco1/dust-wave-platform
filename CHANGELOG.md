@@ -3,6 +3,7 @@
 ## 0.82.0 - 2026-12-23
 
 - Drift games 0.1.0 adds a playable TypeScript starter with a shared fixed-step loop, keyboard, touch and controller input, web and app builds, and Steam depot preparation. Run `npm run drift:new -- ../star-run`.
+- The workspace's DOM tests use htmlparser2 11.0.0 with domutils 4.1.2 to clear the dependency audit. Consumer dependencies are unchanged.
 
 ## 0.81.0 - 2026-12-23
 
