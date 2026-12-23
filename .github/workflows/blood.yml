@@ -67,7 +67,7 @@ jobs:
           echo "BLOOD_CC=$PWD/linux-cc" >> "$GITHUB_ENV"
       - name: Verify the workspace
         run: |
-          blood pkg fetch --frozen
+          blood pkg fetch
           blood check
           blood lint --frozen app/*.blood desktop/*.blood
           blood test --frozen

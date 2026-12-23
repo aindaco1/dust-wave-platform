@@ -27,7 +27,7 @@ npm run blood:new -- ../field-notes
 cd ../field-notes
 # Linux only, once per shell
 if [ "$(uname -s)" = Linux ]; then export BLOOD_CC="$PWD/shared/dust-wave-platform/blood/linux-cc"; fi
-blood pkg fetch --frozen
+blood pkg fetch
 blood run
 ```
 
@@ -83,7 +83,9 @@ Platform HEAD, stages the gitlink and `.gitmodules`, and writes
 `platform-desktop.json` with the full commit and exact package versions.
 Commit the generated sources, manifests, lock, contract and gitlink together.
 Make the Platform commit available on its remote before sharing the app.
-Other checkouts need `git submodule update --init` and `blood pkg fetch --frozen`.
+Other checkouts need `git submodule update --init` and `blood pkg fetch`.
+The first fetch verifies the locked sources and caches their receipts.
+Run `blood check` before frozen builds and tests on a fresh machine.
 
 For upgrades, review the Platform gitlink, contract, compiler version in
 `workspace.blood` and `package.lock` together. Keep your app's edited views.

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { createDesktopApp } from '../scripts/create-desktop-app.mjs';
 import { desktopVersion } from './version.mjs';
 
-const command = 'blood pkg fetch --frozen && blood run';
+const command = 'blood pkg fetch && blood run';
 createDesktopApp('blood', command, ({ root, name, title, shared, module, write }) => {
   const read = path => readFileSync(join(module, path), 'utf8');
   const desktop = `${shared}/blood/desktop`;

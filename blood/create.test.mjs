@@ -9,7 +9,8 @@ test('a generated Blood app uses the pinned desktop package and the tested UI lo
   const parent = mkdtempSync(join(tmpdir(), 'blood starter-'));
   t.after(() => rmSync(parent, { recursive: true, force: true }));
   const cwd = join(parent, 'field-notes');
-  execFileSync(process.execPath, [join(import.meta.dirname, 'create.mjs'), cwd]);
+  const setup = execFileSync(process.execPath, [join(import.meta.dirname, 'create.mjs'), cwd], { encoding: 'utf8' });
+  assert.match(setup, /blood pkg fetch && blood run/);
   const shared = 'shared/dust-wave-platform';
   const read = file => readFileSync(join(cwd, file), 'utf8');
   const check = () => execFileSync(process.execPath, [`${shared}/scripts/check-desktop-consumer.mjs`], { cwd, stdio: 'pipe' });
@@ -20,7 +21,8 @@ test('a generated Blood app uses the pinned desktop package and the tested UI lo
   const env = { ...process.env };
   if (process.platform === 'linux') env.BLOOD_CC = join(cwd, shared, 'blood/linux-cc');
   const blood = (...args) => execFileSync('blood', args, { cwd, env, stdio: 'inherit', timeout: 180_000 });
-  blood('pkg', 'fetch', '--frozen');
+  blood('pkg', 'fetch');
+  assert.equal(read('package.lock'), lock);
   blood('check');
   blood('test', '--frozen');
   blood('build', '--frozen', '-o', '.blood/field-notes');
