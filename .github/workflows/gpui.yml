@@ -5,6 +5,7 @@ on:
     paths: &paths
       - 'gpui/**'
       - '.github/workflows/gpui.yml'
+      - 'scripts/create-desktop-app.mjs'
       - 'scripts/check-desktop-consumer.mjs'
       - 'packages/test-core/src/consumer-pin.js'
   push:

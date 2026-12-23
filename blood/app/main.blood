@@ -1,0 +1,40 @@
+namespace starter
+
+const TITLE: str = "Studio"
+
+@derive(Copy, Eq)
+enum Msg { Toggle, Quit }
+
+@derive(Copy)
+struct Settings { dark: bool = true }
+
+impl ui.App<Msg> for Settings {
+    fn draw(s: Settings, mut v: ui.View<Msg>) {
+        let t = if s.dark { ui.Theme.dark() } else { ui.Theme.light() }
+        let root = v.style(ui.Style { bg: .Some(t.bg) })
+        let heading = v.style(ui.Style { color: .Some(t.text), font: ui.Font.sized(22.0, ui.FACE_SEMIBOLD) })
+        // The switch label and focus ring use the window's initial palette.
+        let card = v.style(ui.Style { bg: .Some(ui.Theme.dark().surface), radius: 12.0 })
+        v.col("root", ui.Box { h: .Fill, align: .Center, justify: .Center, gap: 20.0, style: root }) { mut v =>
+            v.key(.Char { ch: 'q' }, ui.Mods { cmd: true }, .Quit)
+            v.text("title", TITLE, heading)
+            v.col("settings", ui.Box { w: .Fixed(320.0), style: card }) { mut v =>
+                ui.kit.switch(mut v, "dark", "Dark mode", s.dark, .Toggle, .Dark)
+            }
+        }
+    }
+
+    fn on(mut s: Settings, msg: Msg, mut cmds: ui.Cmds<Msg>) {
+        match msg {
+            .Toggle => s.dark = !s.dark
+            .Quit => cmds.quit()
+        }
+    }
+}
+
+pub fn main() -> u8 {
+    let args = provide { std.sys.SystemEnv } { std.os.args() }
+    let mode: desktop.Mode = if args.contains("--smoke-test") { .Smoke } else { .Interactive }
+    let app = Settings {}
+    provide { ui.WindowHost } { desktop.run<Settings, Msg>(TITLE, mut app, mode) }
+}

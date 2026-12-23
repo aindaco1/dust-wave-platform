@@ -1,0 +1,82 @@
+name: Blood
+
+on:
+  pull_request:
+    paths: &paths
+      - 'blood/**'
+      - '.github/workflows/blood.yml'
+      - 'scripts/create-desktop-app.mjs'
+      - 'scripts/check-desktop-consumer.mjs'
+      - 'packages/test-core/src/consumer-pin.js'
+  push:
+    branches: [main]
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blood-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            archive: macos-arm64
+            sha256: 37dc883a2d77a5331526331da3afc10ed796ebaae739c5d676e05614f3cd4d92
+          - os: ubuntu-24.04
+            archive: linux-x86_64
+            sha256: 84c56ebaf9043debfb346ecb1e1463bfe58f95ad533884f2b26b890d7d7d91c7
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: blood
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '24.22.1'
+      - name: Install the pinned compiler
+        run: |
+          version=0.0.20
+          curl -fsSL --retry 3 "https://github.com/anomalyco/blood/releases/download/v$version/blood-$version-${{ matrix.archive }}.tar.gz" -o "$RUNNER_TEMP/blood.tar.gz"
+          echo "${{ matrix.sha256 }}  $RUNNER_TEMP/blood.tar.gz" | shasum -a 256 -c -
+          mkdir "$RUNNER_TEMP/blood"
+          tar -xzf "$RUNNER_TEMP/blood.tar.gz" -C "$RUNNER_TEMP/blood"
+          echo "$RUNNER_TEMP/blood" >> "$GITHUB_PATH"
+      - name: Install Linux desktop libraries and a virtual display
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-19 libfontconfig-dev libwayland-dev libxkbcommon-dev \
+            libxcb1-dev libxcb-randr0-dev libfreetype-dev libharfbuzz-dev libvulkan1 \
+            mesa-vulkan-drivers fonts-dejavu-core xvfb xauth
+          curl -fsSL --retry 3 https://github.com/gfx-rs/wgpu-native/releases/download/v29.0.1.1/wgpu-linux-x86_64-release.zip -o "$RUNNER_TEMP/wgpu.zip"
+          echo "95a4d90c071005a98d03eab348beaa6b07e16eb00d1dcdb9f8348f75eb97ec5a  $RUNNER_TEMP/wgpu.zip" | sha256sum -c -
+          sudo unzip -qo "$RUNNER_TEMP/wgpu.zip" 'include/*' 'lib/*.so' -d /usr/local
+          sudo ldconfig
+          mkdir -m 700 "$RUNNER_TEMP/xdg"
+          echo "XDG_RUNTIME_DIR=$RUNNER_TEMP/xdg" >> "$GITHUB_ENV"
+          echo "BLOOD_CC=$PWD/linux-cc" >> "$GITHUB_ENV"
+      - name: Verify the workspace
+        run: |
+          blood pkg fetch --frozen
+          blood check
+          blood lint --frozen app/*.blood desktop/*.blood
+          blood test --frozen
+          blood test --frozen --seeds 128 -k 'chunked downloads'
+          git diff --exit-code -- package.lock
+      - name: Build and test a new pinned app
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a node --test create.test.mjs
+          else
+            node --test create.test.mjs
+          fi

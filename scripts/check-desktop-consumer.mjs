@@ -7,6 +7,10 @@ import { assertConsumerPin } from '../packages/test-core/src/consumer-pin.js';
 const root = resolve(process.argv[2] || '.');
 const contract = JSON.parse(readFileSync(resolve(root, process.argv[3] || 'platform-desktop.json'), 'utf8'));
 assertConsumerPin({ root, expectedCommit: contract.commit, packages: contract.packages });
+if (contract.bloodVersion !== undefined) {
+  const { desktopVersion } = await import('../blood/version.mjs');
+  assert.equal(desktopVersion(resolve(root, 'shared/dust-wave-platform/blood')), contract.bloodVersion, 'Blood desktop version');
+}
 if (contract.desktopVersion) {
   assert.equal(readFileSync(resolve(root, 'shared/dust-wave-platform/desktop/VERSION'), 'utf8').trim(), contract.desktopVersion);
 }

@@ -55,6 +55,11 @@ to this development tool and stay outside consumer builds.
 
 ## Desktop and display tooling
 
+Run `npm run blood:new -- ../field-notes` to start a native desktop app for
+Apple Silicon macOS or Linux. The [Blood module](blood/README.md) (0.1.0)
+pins the pre-alpha toolchain and UI dependencies and includes a tested
+window, an appearance switch and update progress.
+
 Run `npm run gpui:new -- ../field-notes` to start a Rust desktop app for macOS,
 Windows and Linux. The [GPUI module](gpui/README.md) (0.1.0) provides native
 window setup, keyboard navigation, accessible buttons and update progress.

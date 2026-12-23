@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.81.0 - 2026-12-23
+
+- Blood desktop 0.1.0 starts pinned macOS and Linux apps with native window defaults, keyboard controls, a first-frame check and update progress. Run `npm run blood:new -- ../field-notes`. Blood and GPUI now share the setup and verification of the Platform submodule.
+
 ## 0.80.0 - 2026-12-23
 
 - GPUI 0.1.0 starts pinned Rust desktop apps with native window defaults, keyboard navigation, accessible controls and update progress. Run `npm run gpui:new -- ../field-notes` to create a standalone consumer.

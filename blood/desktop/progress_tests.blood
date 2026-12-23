@@ -1,0 +1,28 @@
+namespace desktop
+
+test "a missing length stays indeterminate and a full counter never wraps" {
+    let p = UpdateProgress {}
+    p.advance(0xffff_ffff_ffff_ffffu64)
+    p.advance(1u64)
+    assert p.downloaded == 0xffff_ffff_ffff_ffffu64
+    assert p.percentage().is_none()
+}
+
+test "floor the percentage without overflowing even at the largest length" {
+    let p = UpdateProgress { total: 0xffff_ffff_ffff_ffffu64 }
+    p.advance(p.total - 1u64)
+    assert p.percentage() == .Some(99u64)
+    p.advance(1u64)
+    assert p.percentage() == .Some(100u64)
+}
+
+test "chunked downloads agree with the bounded byte ratio" (seed: u64, mut random: std.Tape) {
+    let total = random.pick(1000000u64) + 1u64
+    let p = UpdateProgress { total: total }
+    let a = random.pick(total)
+    let b = random.pick(total)
+    p.advance(a)
+    assert p.percentage() == .Some(a * 100u64 / total)
+    p.advance(b)
+    assert p.percentage() == .Some(std.num.min<u64>(100u64, (a + b) * 100u64 / total))
+}

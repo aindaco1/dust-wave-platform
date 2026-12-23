@@ -18,6 +18,10 @@ Keep product views, storage, update installation, reporting and releases in
 the app. From `gpui/`, run `cargo test --locked --all-targets` and use
 `node --test create.test.mjs` to verify the committed starter.
 
+`blood/` is a standalone Blood workspace for native desktop apps. Keep the
+shared package free of product state and service policy. Follow
+`blood/README.md` for toolchain setup, workspace tests and the generated app check.
+
 `packages/node-core/` is the Node-only exception for subprocess lifecycle, local
 server drain and pre-Node shell bootstrap. Executable selection, environment,
 version floors, error copy and deployment authority stay in consumers. Browser
