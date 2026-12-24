@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.84.0 - 2026-12-23
+
+- Admin Shell 0.26.0 adds a single appearance button for dark stylesheets and root themes. Matching the device clears the manual choice. Existing three-way selects keep their explicit choices.
+
 ## 0.83.0 - 2026-12-23
 
 - Timed text 0.12.0 measures visible characters, line length and reading speed and flags out-of-order, overlapping and out-of-bounds cues. Apps choose which warnings to show.

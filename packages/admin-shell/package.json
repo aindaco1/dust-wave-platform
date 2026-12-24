@@ -1,8 +1,9 @@
 {
   "name": "@dustwave/admin-shell",
-  "version": "0.25.0",
+  "version": "0.26.0",
   "type": "module",
   "exports": {
+    "./appearance.css": "./src/appearance.css",
     "./appearance-browser": "./src/appearance-browser.js",
     "./api-client": {
       "types": "./src/api-client.d.ts",

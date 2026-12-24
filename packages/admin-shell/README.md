@@ -69,6 +69,16 @@ Serve `@dustwave/admin-shell/appearance-browser` as a classic script in the head
 
 Supply a labeled native `select[data-appearance-select]` with values `system`, `light` and `dark`. The script sets `html[data-appearance]` to the choice. Hide the selector until `html[data-appearance-ready]` is present so it appears with its saved value and an active change handler. System follows the stylesheet’s original media query and clears the saved override. Changes follow the user across same-origin tabs sharing the key. If browser storage is unavailable, the selection works for the current page. With scripting disabled the stylesheet follows the device setting.
 
+For a single switch, load `@dustwave/admin-shell/appearance.css` after your button styles and replace the select with a button. Keep its accessible name stable and translate it locally.
+
+```html
+<button type="button" data-appearance-toggle aria-label="Dark mode" aria-pressed="false"></button>
+```
+
+The switch follows the device until pressed. Choosing the opposite of the device saves an override. Choosing the device’s current scheme removes that override and follows future device changes. A device change alone preserves a saved override. The 44px button inherits its color, rotates only when motion is allowed, and stays hidden without script support.
+
+For pages using root selectors instead of a separate dark stylesheet, set `data-appearance-theme` on the script. It sets `html[data-theme]` to the resolved scheme and `html[data-appearance]` to the preference. Mark an optional theme-color meta tag with `data-appearance-color` to follow the root background. When replacing the header dynamically, initialize the new button’s aria-pressed from the current theme. Click handling is delegated.
+
 ## Tabs and Turnstile
 
 The shared responsive-tab control mirrors the accessible tab controller into

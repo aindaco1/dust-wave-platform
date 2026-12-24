@@ -1,0 +1,31 @@
+/* The host owns placement, color and translated labels. */
+:root:not([data-appearance]) button[data-appearance-toggle] { display: none; }
+button[data-appearance-toggle] {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, currentColor 65%, transparent);
+  border-radius: 50%;
+  cursor: pointer;
+}
+button[data-appearance-toggle]:hover { border-color: currentColor; background: transparent; }
+button[data-appearance-toggle]::before {
+  content: "";
+  box-sizing: content-box;
+  width: 16px;
+  height: 16px;
+  border: 2px solid;
+  border-radius: 50%;
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+  forced-color-adjust: none;
+}
+button[data-appearance-toggle][aria-pressed="true"]::before { transform: rotate(180deg); }
+@media (prefers-reduced-motion: no-preference) {
+  button[data-appearance-toggle]::before { transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+}
