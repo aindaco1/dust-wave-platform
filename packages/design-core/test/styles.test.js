@@ -69,7 +69,7 @@ test("select caret is opt-in and retains the native control in forced colors", a
   assert.match(source, /@mixin select-caret\(\$inset: 0\.875rem\)/);
   assert.match(source, /:not\(\[multiple\]\)/);
   assert.match(source, /:dir\(rtl\)/);
-  assert.match(source, /padding-inline-end: calc\(\$inset \+ /);
+  assert.match(source, /padding-inline-end: calc\(#\{\$inset\} \+ /);
   assert.match(source, /currentColor/);
   assert.match(source, /forced-colors: active[\s\S]+appearance: auto;[\s\S]+background-image: none;/);
 });
