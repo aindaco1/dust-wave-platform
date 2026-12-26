@@ -11,6 +11,8 @@ quick-start commands.
   rollback evidence, and the dated adoption snapshot.
 - [Choose an existing primitive](capabilities.md): capability lookup, project
   starting points and reusable pin assertions.
+- [Forms implementation plan](forms-plan.md) proposes a bilingual dashboard
+  builder, same-site embeds, Turnstile verification and Resend notifications.
 - [Desktop adoption](desktop-adoption.md): signed updater and reviewed-report boundaries, consumer policies and rollback.
 - [Software licensing plan](software-licensing-plan.md): Cloudflare adaptation of Entitle, Store checkout integration, and optional ASCII VJ Remix paid-update groundwork.
 - [Licensing implementation record](software-licensing-implementation.md): local distribution remediation, Cloudflare/Stripe probe evidence, Resend ownership and remaining acceptance gates.
