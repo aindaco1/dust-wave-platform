@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.85.0 - 2026-12-26
+
+- Worker Core 0.24.0 adds optional strict Turnstile hostname and action checks with a bounded verification request. Existing callers keep their verification policy.
+
 ## 0.84.0 - 2026-12-23
 
 - Admin Shell 0.26.0 adds a single appearance button for dark stylesheets and root themes. Matching the device clears the manual choice. Existing three-way selects keep their explicit choices.

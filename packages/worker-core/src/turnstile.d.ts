@@ -1,5 +1,7 @@
 export interface TurnstileOptions {
   action?: string;
+  /** Requires a secret, an action and exact provider claims. Disables bypass. */
+  expectedHostname?: string;
   secretEnvNames?: string[];
   requiredEnvName?: string;
   bypassEnvName?: string;

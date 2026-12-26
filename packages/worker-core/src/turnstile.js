@@ -1,3 +1,5 @@
+import { readBoundedJson } from './response-body.js';
+
 const TURNSTILE_SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 const TURNSTILE_MAX_TOKEN_LENGTH = 2048;
 
@@ -47,18 +49,18 @@ export function isTurnstileRequired(env, {
   return Boolean(getTurnstileSecret(env, secretEnvNames)) || isTruthyEnv(env?.[requiredEnvName]);
 }
 
-export async function verifyTurnstile(request, env, token, {
-  action = '',
-  secretEnvNames = ['TURNSTILE_SECRET_KEY'],
-  requiredEnvName = '',
-  bypassEnvName = ''
-} = {}) {
-  if (!isTurnstileRequired(env, { secretEnvNames, requiredEnvName, bypassEnvName })) {
+export async function verifyTurnstile(request, env, token, options = {}) {
+  const { action = '', expectedHostname, secretEnvNames } = options;
+  const strict = Object.hasOwn(options, 'expectedHostname');
+  if (!strict && !isTurnstileRequired(env, options)) {
     return { ok: true };
   }
 
   const secret = getTurnstileSecret(env, secretEnvNames);
-  if (!secret) {
+  if (!secret || (strict && (
+    typeof expectedHostname !== 'string' || !/^[a-z0-9][a-z0-9.-]{0,252}$/i.test(expectedHostname) ||
+    typeof action !== 'string' || !/^[a-zA-Z0-9_-]{1,32}$/.test(action)
+  ))) {
     return {
       ok: false,
       code: 'challenge_not_configured',
@@ -80,6 +82,7 @@ export async function verifyTurnstile(request, env, token, {
   let result = null;
   try {
     const verifyResponse = await fetch(TURNSTILE_SITEVERIFY_URL, {
+      ...(strict ? { signal: AbortSignal.timeout(8000), redirect: 'manual' } : {}),
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -89,7 +92,7 @@ export async function verifyTurnstile(request, env, token, {
         idempotency_key: crypto.randomUUID()
       })
     });
-    result = await verifyResponse.json().catch(() => null);
+    result = strict ? await readBoundedJson(verifyResponse, 16384) : await verifyResponse.json().catch(() => null);
     if (!verifyResponse.ok) {
       return {
         ok: false,
@@ -107,16 +110,10 @@ export async function verifyTurnstile(request, env, token, {
     };
   }
 
-  if (!result?.success) {
-    return {
-      ok: false,
-      code: 'challenge_failed',
-      status: 400,
-      error: 'Challenge verification failed'
-    };
-  }
-
-  if (action && result.action && result.action !== action) {
+  const accepted = strict
+    ? result?.success === true && result.action === action && result.hostname === expectedHostname
+    : result?.success && !(action && result.action && result.action !== action);
+  if (!accepted) {
     return {
       ok: false,
       code: 'challenge_failed',

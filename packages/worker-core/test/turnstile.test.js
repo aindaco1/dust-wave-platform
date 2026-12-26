@@ -90,3 +90,37 @@ test('passes the existing request contract to the provider', async (context) => 
   assert.equal(body.remoteip, '192.0.2.10');
   assert.match(body.idempotency_key, /^[0-9a-f-]{36}$/i);
 });
+
+test('strict verification requires both expected claims and a bounded provider response', async t => {
+  const request = new Request('https://example.test/submit');
+  const options = { expectedHostname: 'example.test', action: 'contact' };
+  const env = { TURNSTILE_SECRET_KEY: 'test-secret' };
+  const verify = (config = options, settings = env) => verifyTurnstile(request, settings, 'token', config);
+  const valid = { success: true, action: 'contact', hostname: 'example.test' };
+  let result = valid;
+  const provider = t.mock.method(globalThis, 'fetch', async () => Response.json(result));
+  for (const invalid of [{ ...options, action: '' }, { ...options, expectedHostname: '' }, { ...options, expectedHostname: '*' }]) {
+    assert.equal((await verify(invalid)).status, 503);
+  }
+  assert.equal((await verify(options, {})).status, 503);
+  assert.equal(provider.mock.callCount(), 0);
+  assert.deepEqual(await verify(), { ok: true });
+  const { signal, redirect } = provider.mock.calls[0].arguments[1];
+  assert.ok(signal instanceof AbortSignal);
+  assert.equal(redirect, 'manual');
+  for (const patch of [{ action: undefined }, { action: 'other' }, { hostname: undefined },
+    { hostname: 'sub.example.test' }, { success: 'true' }, { padding: 'x'.repeat(20000) }]) {
+    result = { ...valid, ...patch };
+    assert.equal((await verify()).ok, false);
+  }
+  provider.mock.mockImplementation(async () => { throw new DOMException('Timeout', 'TimeoutError'); });
+  assert.equal((await verify()).status, 503);
+});
+
+test('legacy callers retain optional verification and action behavior', async t => {
+  const request = new Request('https://example.test');
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ success: true }));
+  for (const env of [{}, { TURNSTILE_SECRET_KEY: 'test-secret' }]) {
+    assert.deepEqual(await verifyTurnstile(request, env, 'token', {action: 'login'}), {ok: true});
+  }
+});

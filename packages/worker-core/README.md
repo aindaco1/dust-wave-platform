@@ -107,7 +107,13 @@ logging is enabled.
 - [Crypto](src/crypto.js): byte/string SHA-256 checksums, HMAC, tokens,
   `timingSafeEqual`, email, and cookie helpers.
 - [Turnstile](src/turnstile.js): verification with consumer-injected secret,
-  required-challenge, bypass, and action policy.
+  required-challenge, bypass, and action policy. Passing `expectedHostname` to
+  `verifyTurnstile` always requires a secret and an action, including locally.
+  The provider must return true and both exact claims. Use a configured host
+  without a port. Missing configuration or an unavailable provider returns
+  503. Strict requests reject redirects and bound the response to 16 KiB and
+  eight seconds. Failed claims return 400. Callers omitting this option keep
+  the existing optional verification and action behavior.
 - [Outbox](src/outbox.d.ts): canonical payload/job IDs, bounded records,
   queue state, terminal/due/expiry/lease classification, injected retry policy,
   redacted failure evidence, and Resend event mechanics. It performs no
