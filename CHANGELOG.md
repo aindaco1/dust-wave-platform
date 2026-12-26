@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.86.0
+## 0.86.0 - 2026-12-26
 
 - Add Form Core 0.1.0 for localized field validation, private-by-default projections and typed answers. Sites retain placement and delivery policy.
 

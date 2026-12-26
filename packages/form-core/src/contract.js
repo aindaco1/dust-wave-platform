@@ -16,7 +16,7 @@ export function definitionIssues(draft, {languages, publishing=false, allowedIds
   const ids = new Set();
   for (const field of draft.fields) {
     if (!object(field) || typeof field.id!=='string' || (!allowedIds.includes(field.id) && !/^f_[a-f0-9-]{36}$/.test(field.id)) ||
-      ids.has(field.id) || typeof field.type!=='string' || !(Object.hasOwn(limits,field.type) || (draft.schema===2 && Object.hasOwn(extraTypes,field.type))) ||
+      ids.has(field.id) || typeof field.type!=='string' || !(Object.hasOwn(limits,field.type) || (draft.schema===2 && ['url','select','multi','checkbox'].includes(field.type) && Object.hasOwn(extraTypes,field.type))) ||
       typeof field.required!=='boolean' || !Number.isInteger(field.max) || field.max<1 || field.max>(limits[field.type] ?? extraTypes[field.type]) ||
       !['off','name','email','organization','tel','url'].includes(field.autocomplete)) return ['invalid_fields'];
     ids.add(field.id);

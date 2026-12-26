@@ -22,6 +22,7 @@ repository contribution rules.
 | Package | Purpose and reference | Version |
 |---|---|---|
 | `@dustwave/document-core` | [Bounded CSV rows and local PDF page selection](packages/document-core/README.md) | `0.2.0`|
+| `@dustwave/form-core` | [Localized form contracts and validation](packages/form-core/README.md) | `0.1.0`|
 | `@dustwave/digest-core` | [Responsive digest HTML presentation and escaping](packages/digest-core/README.md) | `0.1.0`|
 | `@dustwave/coupon-core` | [Coupon codes and cent-rounded discounts](packages/coupon-core/README.md) | `0.1.0`|
 | `@dustwave/inventory-core` | [Inventory snapshots, counts, and expiring reservations](packages/inventory-core/README.md) | `0.1.0`|
