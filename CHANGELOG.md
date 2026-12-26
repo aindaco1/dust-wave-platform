@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.86.0
+
+- Add Form Core 0.1.0 for localized field validation, private-by-default projections and typed answers. Sites retain placement and delivery policy.
+
 ## 0.85.0 - 2026-12-26
 
 - Worker Core 0.24.0 adds optional strict Turnstile hostname and action checks with a bounded verification request. Existing callers keep their verification policy.
