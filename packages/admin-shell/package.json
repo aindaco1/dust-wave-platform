@@ -1,6 +1,6 @@
 {
   "name": "@dustwave/admin-shell",
-  "version": "0.27.0",
+  "version": "0.28.0",
   "type": "module",
   "exports": {
     "./appearance.css": "./src/appearance.css",
@@ -17,6 +17,7 @@
       "default": "./src/dirty-controls.js"
     },
     "./editor": "./src/editor.js",
+    "./editor-source": "./src/editor-source.js",
     "./editor-codec": "./src/editor-codec.js",
     "./marketing-assets": {
       "types": "./src/marketing-assets.d.ts",
