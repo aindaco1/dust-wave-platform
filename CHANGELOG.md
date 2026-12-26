@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.88.0 - 2026-12-26
+
+- Design Core 0.4.0 adds an opt-in native select caret with adjustable spacing, right-to-left layout and a forced-colors fallback.
+
 ## 0.87.0 - 2026-12-26
 
 - Admin Shell 0.27.0 adds an accessible email list extending the existing multi-item control. Form Core 0.2.0 adds opt-in single-address and bounded recipient-list validation.
