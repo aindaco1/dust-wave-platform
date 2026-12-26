@@ -34,3 +34,44 @@ test('link confirmation strips the fragment before exchanging and opens the requ
   assert.equal(dialog.querySelectorAll('li').length,2);
   assert.equal(dialog.querySelectorAll('li button').length,1);
 });
+
+test('direct links clear immediately and exchange once when visible, with recovery for invalid links',async t=>{
+  const {document,window}=parseHTML('<html><body><div data-auto-exchange><p role="status"></p></div></body></html>');
+  const root=document.querySelector('div');
+  const origin='https://example.test', home='/dashboard/';
+  const requests=[],opened=[];
+  for(const key of ['history','location','document','fetch']){
+    const prior=Object.getOwnPropertyDescriptor(globalThis,key);
+    t.after(()=>{if(prior)Object.defineProperty(globalThis,key,prior);else delete globalThis[key];});
+  }
+  globalThis.document=document;
+  globalThis.location={origin,hash:'#magic-link=test',pathname:'/enter/',replace:path=>opened.push(path)};
+  globalThis.history={replaceState:()=>{location.hash='';}};
+  globalThis.fetch=async (url,options)=>{
+    const token=JSON.parse(options.body).token;
+    requests.push([url,options.method,token,location.hash]);
+    return token==='spent'?Response.json({error:'expired'},{status:401}):Response.json({csrfToken:'issued'});
+  };
+  document.visibilityState='hidden';
+  document.prerendering=true;
+  const pending=mountPasswordlessEntry(root,{origin,home});
+  assert.equal(location.hash,'');
+  assert.equal(requests.length,0);
+  document.visibilityState='visible';
+  document.dispatchEvent(new window.Event('visibilitychange'));
+  assert.equal(requests.length,0);
+  document.prerendering=false;
+  document.dispatchEvent(new window.Event('prerenderingchange'));
+  document.dispatchEvent(new window.Event('visibilitychange'));
+  await pending;
+  assert.deepEqual(requests,[[origin+'/v1/admin/auth/exchange','POST','test','']]);
+  assert.deepEqual(opened,[home]);
+  await mountPasswordlessEntry(root,{origin,home});
+  assert.match(root.textContent,/Open the link/);
+  assert.equal(requests.length,1);
+  location.hash='#magic-link=spent';
+  await mountPasswordlessEntry(root,{origin,home});
+  assert.match(root.textContent,/expired/);
+  assert.equal(requests.length,2);
+  assert.deepEqual(opened,[home]);
+});

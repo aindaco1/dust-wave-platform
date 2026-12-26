@@ -2,6 +2,21 @@ import {AdminApiClient} from './api-client.js';
 import {PasswordlessAdminSession} from './passwordless-session.js';
 import './turnstile-browser.js';
 
+// A background preview must not consume the single-use link.
+function waitForActivation(){
+  return new Promise(resolve=>{
+    const check=()=>{
+      if(document.prerendering||document.visibilityState==='hidden')return;
+      document.removeEventListener('visibilitychange',check);
+      document.removeEventListener('prerenderingchange',check);
+      resolve();
+    };
+    document.addEventListener('visibilitychange',check);
+    document.addEventListener('prerenderingchange',check);
+    check();
+  });
+}
+
 export async function mountPasswordlessEntry(root,{origin,home,action}){
   const remote=origin!==location.origin;
   const client=new AdminApiClient({baseUrl:origin,credentials:remote?'omit':'same-origin'});
@@ -13,12 +28,19 @@ export async function mountPasswordlessEntry(root,{origin,home,action}){
     const token=auth.tokenFromFragment();
     auth.clearFragment();
     if(!token){message('Open the link in your sign-in email.');return;}
-    submit.disabled=false;
-    root.onsubmit=async e=>{
-      e.preventDefault();
-      submit.disabled=true;
+    const exchange=async()=>{
       try{await auth.exchange(token);location.replace(home);}
       catch{message('The link has expired or was already used. Request another link.');}
+    };
+    if(root.hasAttribute('data-auto-exchange')){
+      await waitForActivation();
+      return exchange();
+    }
+    submit.disabled=false;
+    root.onsubmit=e=>{
+      e.preventDefault();
+      submit.disabled=true;
+      return exchange();
     };
     return;
   }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.92.0 - 2026-12-26
+
+- Admin Shell 0.30.0 adds accessible links for multi-page dashboards and optional direct sign-in after a one-time email link opens in a visible tab.
+
 ## 0.91.0 - 2026-12-26
 
 - Worker Core 0.26.0 adds one-time login, session and admin directory helpers with injected permission and persistence policies.
