@@ -9,7 +9,7 @@ export async function mountPasswordlessEntry(root,{origin,home,action}){
   const status=root.querySelector('[role="status"]');
   const submit=root.querySelector('button[type="submit"]');
   const message=text=>{status.textContent=text;};
-  if(!remote){
+  if(!remote&&!root.querySelector('[data-turnstile]')){
     const token=auth.tokenFromFragment();
     auth.clearFragment();
     if(!token){message('Open the link in your sign-in email.');return;}

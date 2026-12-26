@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {passwordlessAdmin,adminDirectory,passwordlessResponse} from '../src/passwordless.js';
+import {passwordlessAdmin,adminDirectory,passwordlessResponse,siteAdmin} from '../src/passwordless.js';
 
 test('link and session secrets are hashed and bound to the current admin list',async()=>{
   const origin='https://admin.example.test',email='admin@example.test';
@@ -73,4 +73,15 @@ test('cross-origin login start requires a verified challenge and does not expose
   assert.deepEqual(await (await start(email)).json(),await (await start('unknown@example.org')).json());
   await Promise.all(effects);
   assert.deepEqual(sent,[{e:email,token:'token'}]);
+});
+
+test('site admin denies unidentified requests to directory and exposes only the configured challenge key',async()=>{
+  const origin='https://admin.example.test';
+  const api=siteAdmin({origin,site:origin,cookie:'__Host-admin',sessionSeconds:20,linkSeconds:10,
+    siteKey:'widget',owners:[],hasGrant:()=>false});
+  const get=path=>api.handle(new Request(origin+'/v1/admin/'+path,{headers:{origin}}));
+  assert.deepEqual(await (await get('auth/start')).json(),{siteKey:'widget'});
+  assert.equal((await get('users')).status,401);
+  assert.equal((await get('session')).status,401);
+  assert.equal((await get('anything')).status,404);
 });

@@ -117,3 +117,22 @@ export async function adminDirectory(request,{identity,owners,list,add,remove}){
   const users=[...new Set([...owners,...await list()])].map(address=>({email:address,owner:owners.includes(address)}));
   return reply({owner,email,users});
 }
+
+// Route the shared Admin Shell contract. Consumers supply each persistence
+// operation, the address policy, challenge and delivery callbacks.
+export function siteAdmin(options){
+  const {origin,owners,hasGrant,store,linkSeconds,sessionSeconds,cookie}=options;
+  const auth=passwordlessAdmin({origin,cookie,store,linkSeconds,sessionSeconds,
+    allowed:email=>owners.includes(email)||hasGrant(email)});
+  const routes=new Map([['/v1/admin/auth/start','start'],['/v1/admin/auth/exchange','exchange'],
+    ['/v1/admin/session','session'],['/v1/admin/logout','logout']]);
+  return {authorize:auth.authorize,async handle(request,dispatch){
+    const path=new URL(request.url).pathname;
+    if(path==='/v1/admin/users')return adminDirectory(request,{...options,identity:await auth.authorize(request)});
+    const operation=routes.get(path);
+    if(!operation)return new Response(null,{status:404});
+    return passwordlessResponse(request,operation,{...options,auth,dispatch,
+      challenge:token=>options.challenge(request,token),
+      limit:(kind,email)=>options.limit(request,kind,email)});
+  }};
+}
