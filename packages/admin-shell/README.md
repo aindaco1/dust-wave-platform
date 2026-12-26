@@ -379,3 +379,14 @@ pastes and recognizes delimiter keys. `normalize(part)` returns the stored
 value or an empty string to keep invalid input editable. `limit` applies after
 deduplication. `committed()` excludes pending text, `values()` previews valid
 entries and `commit()` retains rejected text for consumer-owned validation.
+
+### Multi-email field
+
+Import `createEmailList` from `@dustwave/admin-shell/email-list` and include
+`@dustwave/admin-shell/email-list.css`. Supply the document, then options with
+`id`, `label`, `hint`, `error`, `removeLabel(value)`, `values`, `limit`,
+`normalize(value)` and `onChange(values)`. The normalizer returns a canonical
+mailbox or an empty string. Invalid and excess text stays editable. Changes
+include pending text to survive redraws. Call the returned element's
+`validate()` before saving and validate again on the server. An empty field
+is valid. The component uses the existing multi-item keyboard and paste controls.

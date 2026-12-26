@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.87.0 - 2026-12-26
+
+- Admin Shell 0.27.0 adds an accessible email list extending the existing multi-item control. Form Core 0.2.0 adds opt-in single-address and bounded recipient-list validation.
+
 ## 0.86.0 - 2026-12-26
 
 - Add Form Core 0.1.0 for localized field validation, private-by-default projections and typed answers. Sites retain placement and delivery policy.

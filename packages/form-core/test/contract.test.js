@@ -20,3 +20,17 @@ test('a consumer chooses its languages and supported types, projections strip ro
   assert.deepEqual(validateAnswers(view.fields,{choice:['one']}).values,{choice:['one']});
   assert.deepEqual(validateAnswers(view.fields,{}).values,{choice:[]});
 });
+
+test('recipient lists trim, deduplicate by mailbox and reject invalid or oversized lists as a whole',async()=>{
+  const {recipientAddress,normalizeRecipients}=await import('../src/contract.js');
+  assert.deepEqual(normalizeRecipients([]),[]);
+  assert.deepEqual(normalizeRecipients([' First+Tag@Example.org ', 'first+tag@example.org','second@example.org']),
+    ['first+tag@example.org','second@example.org']);
+  for (const input of ['a@b', 'a@..org', 'a@-foo.org', 'a..b@example.org','name <name@example.org>',
+    'a@example.org,b@example.org','a@example.org\r\nBcc: theft@example.org','a@example.org\n','',null,42]) {
+    assert.equal(recipientAddress(input),'');
+    assert.equal(normalizeRecipients(['ok@example.org',input]),null);
+  }
+  for(const input of [null,{},'a@example.org',Array.from({length:6},(_,i)=>i+'@example.org')])
+    assert.equal(normalizeRecipients(input),null);
+});

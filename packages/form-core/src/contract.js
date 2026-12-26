@@ -38,7 +38,7 @@ export function definitionIssues(draft, {languages, publishing=false, allowedIds
   }
   if (draft.replyTo!=='' && !draft.fields.some(f=>f.id===draft.replyTo && f.type==='email')) issues.add('invalid_email');
   if (!Array.isArray(draft.include) || draft.include.some(id=>!ids.has(id)) || new Set(draft.include).size!==draft.include.length ||
-    !Array.isArray(draft.recipients) || draft.recipients.length>5 || new Set(draft.recipients).size!==draft.recipients.length ||
+    !Array.isArray(draft.recipients) || draft.recipients.length>recipientLimit || new Set(draft.recipients).size!==draft.recipients.length ||
     draft.recipients.some(value=>typeof value!=='string')) issues.add('invalid_fields');
   return [...issues];
 }
@@ -83,4 +83,26 @@ function validWebsite(value) {
     const url=new URL(value);
     return Boolean(url.hostname && !url.username && !url.password);
   } catch { return false; }
+}
+
+// Routing is opt-in and private. Each entry must be one bare mailbox.
+export const recipientLimit = 5;
+export function recipientAddress(value) {
+  if (typeof value !== 'string' || value.length > 254 || /[\x00-\x1f\x7f]/.test(value)) return '';
+  const address = value.trim().toLowerCase();
+  const [local, domain, extra] = address.split('@');
+  if (extra !== undefined || !domain?.includes('.') || local.length > 64 ||
+      !/^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*$/.test(local) ||
+      domain.split('.').some(part => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(part))) return '';
+  return address;
+}
+export function normalizeRecipients(values) {
+  if (!Array.isArray(values) || values.length > recipientLimit) return null;
+  const addresses = new Set();
+  for (const value of values) {
+    const address = recipientAddress(value);
+    if (!address) return null;
+    addresses.add(address);
+  }
+  return [...addresses];
 }
