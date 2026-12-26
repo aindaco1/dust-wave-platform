@@ -67,7 +67,8 @@ test("near-identical layout sources expose neutral, bounded Sass policy", async 
 test("select caret is opt-in and retains the native control in forced colors", async () => {
   const source = await readFile(new URL("./styles/_select-caret.scss", PACKAGE_URL), "utf8");
   assert.match(source, /@mixin select-caret\(\$inset: 0\.875rem\)/);
-  assert.match(source, /:not\(\[multiple\]\)/);
+  assert.ok(source.includes("&:not([multiple]):not([size])"));
+  assert.ok(source.includes('&:not([multiple])[size="1"]'));
   assert.match(source, /:dir\(rtl\)/);
   assert.match(source, /padding-inline-end: calc\(#\{\$inset\} \+ /);
   assert.match(source, /currentColor/);

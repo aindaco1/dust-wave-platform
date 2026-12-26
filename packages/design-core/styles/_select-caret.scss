@@ -1,6 +1,8 @@
 // Include on a select after its field styles. Keep the native popup and focus behavior.
 @mixin select-caret($inset: 0.875rem) {
-  &:not([multiple]):is(:not([size]), [size="1"]) {
+  // Keep separate selectors so PurgeCSS preserves the default (no size attribute).
+  &:not([multiple]):not([size]),
+  &:not([multiple])[size="1"] {
     -webkit-appearance: none;
     appearance: none;
     padding-inline-end: calc(#{$inset} + 1.5rem);
