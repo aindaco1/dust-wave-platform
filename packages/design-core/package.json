@@ -1,6 +1,6 @@
 {
   "name": "@dustwave/design-core",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "type": "module",
   "files": [
     "styles"
@@ -14,7 +14,8 @@
     "./styles/mixins": "./styles/_mixins.scss",
     "./styles/modal": "./styles/_modal.scss",
     "./styles/utilities": "./styles/_utilities.scss",
-    "./styles/admin-editor": "./styles/_admin-editor.scss"
+    "./styles/admin-editor": "./styles/_admin-editor.scss",
+    "./styles/select-caret": "./styles/_select-caret.scss"
   },
   "sideEffects": [
     "**/*.scss"

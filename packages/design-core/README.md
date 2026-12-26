@@ -68,3 +68,23 @@ state, stacking context, typography, color, and spacing policy. This keeps long
 filenames and form controls contained, open settings panels above adjacent media,
 and preview images within the viewport without introducing shared product CSS.
 Pool's English/Spanish browser tests cover desktop, tablet, and mobile geometry.
+
+## Select caret
+
+Use the optional Sass mixin after the field's background and padding rules.
+
+```scss
+@use "select-caret" as controls;
+
+select {
+  @include controls.select-caret;
+}
+```
+
+The default end inset is 0.875rem (14px at the default root size). Pass a
+length as the argument to adjust it. The mixin reserves text space, draws
+the arrow in the text color, and mirrors its position for right-to-left
+controls. Keep focus styles on the border or outline. A later background
+shorthand can erase the indicator. Multiple selects and list boxes keep
+their existing styling. Forced colors restores the system indicator.
+Consumers own field size, background color, labels and focus treatment.

@@ -6,6 +6,7 @@ import test from "node:test";
 const PACKAGE_URL = new URL("../package.json", import.meta.url);
 
 const EXPECTED_EXPORTS = {
+  "./styles/select-caret": "./styles/_select-caret.scss",
   "./styles/admin-editor": "./styles/_admin-editor.scss",
   "./styles/base": "./styles/_base.scss",
   "./styles/buttons": "./styles/_buttons.scss",
@@ -61,4 +62,14 @@ test("near-identical layout sources expose neutral, bounded Sass policy", async 
   assert.match(layout, /\$dustwave-brand-title-animation-name: dustwave-brand-shimmer !default;/u);
   assert.match(layout, /@keyframes #\{\$dustwave-brand-title-animation-name\}/u);
   assert.doesNotMatch(`${mixins}\n${layout}`, /\b(?:pool|store)(?:cart|-brand)\b/iu);
+});
+
+test("select caret is opt-in and retains the native control in forced colors", async () => {
+  const source = await readFile(new URL("./styles/_select-caret.scss", PACKAGE_URL), "utf8");
+  assert.match(source, /@mixin select-caret\(\$inset: 0\.875rem\)/);
+  assert.match(source, /:not\(\[multiple\]\)/);
+  assert.match(source, /:dir\(rtl\)/);
+  assert.match(source, /padding-inline-end: calc\(\$inset \+ /);
+  assert.match(source, /currentColor/);
+  assert.match(source, /forced-colors: active[\s\S]+appearance: auto;[\s\S]+background-image: none;/);
 });
