@@ -157,6 +157,21 @@ See the [public exports](package.json), [source contracts](src/), and
 [behavior tests](test/). Follow the shared
 [consumer adoption guide](../../docs/consumer-adoption.md) when updating a pin.
 
+## Transactional notice layout
+
+`renderNoticeHtml(brand, { heading, blocks, language })` from
+`@dustwave/worker-core/email-notice` returns a fluid, inline-styled HTML document.
+Supply a name and six-digit hex colors for the canvas, surface, ink and accent.
+An HTTPS logo and a serif or italic display treatment are optional. Choose
+contrasting colors in the consumer. Language defaults to English.
+
+Blocks are paragraphs (strings), fields (`{ label, value }`) or explicit
+actions (`{ label, href }`). All text is escaped. Use trusted product URLs
+only for actions. Invalid colors, language tags, credentials and non-HTTPS
+links throw TypeError. Loopback HTTP action links support local previews.
+The renderer does no I/O. Build the text alternative from the same approved
+fields. Prepare both parts once before queueing.
+
 ## Email delivery defaults
 
 `automaticEmailHeaders(headers)` preserves existing headers and adds `Auto-Submitted: auto-generated` when absent. `prepareResendEmail(payload, { replyTo })` also supplies a missing reply address. Existing explicit reply addresses and unsubscribe controls take precedence. Content, sender, recipients and attachments are preserved; invalid multiline header values fail closed. Apply these helpers before an outbox payload is frozen, never to an already attempted message. They do not send, suppress, retry, generate text, or decide marketing consent.
