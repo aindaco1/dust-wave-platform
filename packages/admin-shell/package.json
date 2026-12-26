@@ -1,6 +1,6 @@
 {
   "name": "@dustwave/admin-shell",
-  "version": "0.26.0",
+  "version": "0.27.0",
   "type": "module",
   "exports": {
     "./appearance.css": "./src/appearance.css",
@@ -23,6 +23,8 @@
       "default": "./src/marketing-assets.js"
     },
     "./field-help-browser": "./src/field-help-browser.js",
+    "./email-list": "./src/email-list.js",
+    "./email-list.css": "./src/email-list.css",
     "./multi-item-input-browser": "./src/multi-item-input-browser.js",
     "./passwordless-session": "./src/passwordless-session.js",
     "./table-rows-browser": "./src/table-rows-browser.js",
