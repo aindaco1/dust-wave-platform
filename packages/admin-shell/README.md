@@ -390,3 +390,18 @@ mailbox or an empty string. Invalid and excess text stays editable. Changes
 include pending text to survive redraws. Call the returned element's
 `validate()` before saving and validate again on the server. An empty field
 is valid. The component uses the existing multi-item keyboard and paste controls.
+
+## Editing existing source
+
+Use `openFrontmatter(source, yaml)` from `@dustwave/admin-shell/editor-source`
+with the consumer's YAML 2 parser. Read `data` and `body` without mutating them.
+Call `patch(changedKeys, nextBody)` with validated values. Omit the second argument
+to preserve the body. No-op edits return the original bytes. A changed collection
+value replaces that value as a unit. Use a site adapter where list items carry
+comments or presentation details. Ambiguous YAML and changes that fail a second
+parse throw before the caller writes anything.
+
+`proseRegions(body)` returns candidate lines with start and end offsets. Markup,
+scripts and embeds remain in the source. This helper neither authorizes writes
+nor sanitizes Markdown. Check the final document with the site's renderer and
+recompute regions from the original source before accepting any edits.
