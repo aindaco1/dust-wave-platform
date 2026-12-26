@@ -1,6 +1,6 @@
 {
   "name": "@dustwave/worker-core",
-  "version": "0.24.0",
+  "version": "0.25.0",
   "type": "module",
   "exports": {
     "./platform-tip": {
@@ -58,6 +58,10 @@
       "default": "./src/timezones.js"
     },
     "./turnstile": "./src/turnstile.js",
+    "./email-notice": {
+      "types": "./src/email-notice.d.ts",
+      "default": "./src/email-notice.js"
+    },
     "./email": {
       "types": "./src/email.d.ts",
       "default": "./src/email.js"

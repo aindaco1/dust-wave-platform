@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.89.0 - 2026-12-26
+
+- Worker Core 0.25.0 adds an opt-in HTML layout for transactional notices. Consumers retain branding, field selection, links, plain text and delivery policy.
+
 ## 0.88.0 - 2026-12-26
 
 - Design Core 0.4.0 adds an opt-in native select caret with adjustable spacing, right-to-left layout and a forced-colors fallback.
