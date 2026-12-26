@@ -1,6 +1,6 @@
 {
   "name": "@dustwave/worker-core",
-  "version": "0.25.0",
+  "version": "0.26.0",
   "type": "module",
   "exports": {
     "./platform-tip": {
@@ -89,7 +89,8 @@
     "./campaign-channel": {
       "types": "./src/campaign-channel.d.ts",
       "default": "./src/campaign-channel.js"
-    }
+    },
+    "./passwordless": "./src/passwordless.js"
   },
   "engines": {
     "node": ">=20.9"

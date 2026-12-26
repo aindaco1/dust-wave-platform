@@ -405,3 +405,7 @@ parse throw before the caller writes anything.
 scripts and embeds remain in the source. This helper neither authorizes writes
 nor sanitizes Markdown. Check the final document with the site's renderer and
 recompute regions from the original source before accepting any edits.
+
+## Passwordless admin entry
+
+Import `mountPasswordlessEntry` from `passwordless-entry` on the public form and the separate same-origin exchange page. The form supplies a disabled submit button, a status element and, for the public request, an email input and `[data-turnstile]`. The presence of the latter selects a sign-in request on a same-origin site. The exchange clears the URL fragment and waits for confirmation. Failed requests leave the session unchanged. Mount `mountAdminAccount` with a server-issued CSRF token and application directory endpoint on authenticated pages. Include `passwordless-entry.css`. Authorization and logout are enforced by the server.

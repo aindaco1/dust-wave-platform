@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.91.0 - 2026-12-26
+
+- Worker Core 0.26.0 adds one-time login, session and admin directory helpers with injected permission and persistence policies.
+- Admin Shell 0.29.0 adds opt-in passwordless sign-in and account controls for separate public and admin origins.
+
 ## 0.90.0 - 2026-12-26
 
 - Admin Shell 0.28.0 provides source-preserving frontmatter patches and prose offsets for mixed Markdown documents. Consumers supply the YAML parser and their own validation and publication policies.
