@@ -2,6 +2,7 @@
 
 ## 0.92.0 - 2026-12-26
 
+- Worker Core 0.27.0 pairs branded HTML with plain text for sign-in links using the existing transactional email theme.
 - Admin Shell 0.30.0 adds accessible links for multi-page dashboards and optional direct sign-in after a one-time email link opens in a visible tab.
 
 ## 0.91.0 - 2026-12-26

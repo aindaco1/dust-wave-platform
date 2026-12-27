@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { renderNoticeHtml } from '../src/email-notice.js';
+import { renderNoticeHtml, renderSignInEmail } from '../src/email-notice.js';
 
 const brand = { name:'Example & Co', canvas:'#eeeeee', surface:'#ffffff', ink:'#111111', accent:'#013456' };
 const content = { heading:'Update <1>', blocks:['Your update', {label:'Name', value:'<img>\r\nOne & two'},
@@ -28,4 +28,18 @@ test('notice branding rejects unsafe styles, protocols and credentials', () => {
   const html = renderNoticeHtml(brand,{heading:'Review',blocks:[{label:'<b>',value:'https://example.test/'}]});
   assert.match(html,/&lt;b&gt;/);
   assert.doesNotMatch(html,/<a /);
+});
+
+test('sign-in uses the notice theme and one direct link in each alternative', () => {
+  const href='https://example.test/enter/#magic-link=unit';
+  const message={href,heading:'Sign in',label:'Open & continue',note:'Expires soon.',language:'es'};
+  const {html,text}=renderSignInEmail(brand,message);
+  assert.equal(text,'Sign in\n\n'+href+'\n\nExpires soon.');
+  assert.match(html,/<html lang="es"/);
+  assert.equal(html.split('href=').length,2);
+  assert.equal(html.split(href).length,2);
+  assert.match(html,/background-color:#013456;color:#ffffff/);
+  assert.match(html,/Open &amp; continue/);
+  assert.doesNotMatch(html,/<img|<script|<form|<style|@import/i);
+  assert.throws(()=>renderSignInEmail(brand,{...message,href:'javascript:x'}),TypeError);
 });

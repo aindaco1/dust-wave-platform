@@ -26,7 +26,10 @@ export function renderNoticeHtml(brand, { heading, blocks, language = 'en' }) {
   const body = blocks.map(block => {
     if (typeof block === 'string') return `<p style="margin:0 0 18px">${lines(block)}</p>`;
     if ('href' in block) {
-      return `<p style="margin:24px 0 18px"><a href="${destination(block.href, true)}" style="color:${accent};font-weight:700;text-decoration:underline">${escape(block.label)}</a></p>`;
+      const style = block.primary
+        ? `display:inline-block;background-color:${accent};color:${surface};padding:13px 22px;border-radius:6px;font-weight:700;text-decoration:none`
+        : `color:${accent};font-weight:700;text-decoration:underline`;
+      return `<p style="margin:24px 0 18px"><a href="${destination(block.href, true)}" style="${style}">${escape(block.label)}</a></p>`;
     }
     return `<p style="margin:0 0 18px"><strong style="display:block;font-size:13px;line-height:20px;color:${accent}">${escape(block.label)}</strong>${lines(block.value)}</p>`;
   }).join('\n');
@@ -42,4 +45,9 @@ export function renderNoticeHtml(brand, { heading, blocks, language = 'en' }) {
 <h1 style="margin:22px 0 24px;padding:22px 0 0;border-top:1px solid ${accent};font-size:32px;line-height:1.14;letter-spacing:-0.02em;${title}">${escape(heading)}</h1>
 ${body}
 </td></tr></table></td></tr></table></body></html>`;
+}
+
+export function renderSignInEmail(brand, { heading, href, label, note, language }) {
+  const html = renderNoticeHtml(brand, { heading, language, blocks: [{ href, label, primary: true }, note] });
+  return { text: [heading, href, note].join('\n\n'), html };
 }
