@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.94.0 - 2026-12-27
+
+- Admin Shell 0.32.0 previews a derived field while the editor types and preserves an existing identifier. Products retain their naming and collision rules.
+
 ## 0.93.0 - 2026-12-26
 
 - Admin Shell 0.31.0 builds and opens a static dashboard on its public site with a tab-scoped API session.

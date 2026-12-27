@@ -1,6 +1,6 @@
 {
   "name": "@dustwave/admin-shell",
-  "version": "0.31.0",
+  "version": "0.32.0",
   "type": "module",
   "exports": {
     "./appearance.css": "./src/appearance.css",
@@ -11,6 +11,10 @@
     },
     "./credentialed-download": "./src/credentialed-download.js",
     "./confirmation-dialog": "./src/confirmation-dialog.js",
+    "./derived-field": {
+      "types": "./src/derived-field.d.ts",
+      "default": "./src/derived-field.js"
+    },
     "./dirty-controls-browser": "./src/dirty-controls-browser.js",
     "./dirty-controls": {
       "types": "./src/dirty-controls.d.ts",

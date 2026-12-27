@@ -9,6 +9,15 @@ Pool and Store retain their domain-specific URL and dashboard adapters.
 The package also exposes a [passwordless session coordinator](src/passwordless-session.js)
 and [confirmation-dialog controls](src/confirmation-dialog.js) for consumer UI adapters.
 
+## Derived fields
+
+`bindDerivedField(input, output, { derive, original })` writes a text preview
+immediately and on each input. Pass a nonempty saved identifier as `original`
+to keep it fixed. Call the returned function to detach the listener.
+The product supplies a synchronous formatter, handles empty or invalid values,
+and checks uniqueness before saving. Formatter errors propagate to the caller
+or browser event handler. The helper never changes the source or saves data.
+
 ## Field help
 
 Load `@dustwave/admin-shell/field-help-browser` before the dashboard. Mount once per
