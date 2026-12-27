@@ -158,6 +158,18 @@ filenames, and revokes its temporary object URL. Consumers still own the API
 origin, session cookie, authorization, response schema, export columns,
 fallback filename, UI messages, and audit policy.
 
+## Turnstile
+
+Spread `turnstileOptions(host)` from `./turnstile` into the render options, or use
+`DustWaveAdminShellTurnstile.options(host)` in a classic script. Verification runs
+on render. Cloudflare shows a challenge only when a person must interact.
+Use a host with `width: min(100%, 300px)`, `min-width: 0` and no reserved height.
+Measure it after it becomes visible. Below 300 CSS pixels the widget uses
+Cloudflare’s native compact layout. Keep the iframe intact and keyboard accessible.
+For resizable forms, remount only if the size changes and discard the old token.
+Verification, expiry, retry and submission policy remain with each consumer.
+The original size-only API is unchanged.
+
 ## Reference
 
 The `api-client`, `tabs`, `dirty-controls`, `unsaved-changes` and `turnstile`

@@ -67,14 +67,14 @@ export async function mountPasswordlessEntry(root,{origin,home,action}){
       script.onload=resolve;script.onerror=reject;
       document.head.append(script);
     });
-    const size=()=>globalThis.DustWaveAdminShellTurnstile.responsiveSize(box);
     let last;
     const render=()=>{
-      if(last===size())return;
+      const options=globalThis.DustWaveAdminShellTurnstile.options(box);
+      if(last===options.size)return;
       if(widget!==undefined)globalThis.turnstile.remove(widget);
       reset();
-      last=size();
-      widget=globalThis.turnstile.render(box,{sitekey:siteKey,size:last,action,theme:'dark',
+      last=options.size;
+      widget=globalThis.turnstile.render(box,{sitekey:siteKey,...options,action,theme:'dark',
         callback:value=>{proof=value;submit.disabled=active;},
         'expired-callback':reset,'error-callback':()=>{reset();message('Verification failed. Refresh and try again.');}});
     };
