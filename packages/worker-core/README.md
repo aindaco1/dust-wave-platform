@@ -159,6 +159,12 @@ See the [public exports](package.json), [source contracts](src/), and
 
 ## Transactional notice layout
 
+`renderSignInEmail(brand, { heading, href, label, note, language })` returns
+`{ text, html }` with one direct link in each part. Use a fixed project origin,
+a readable accent against the surface and a note explaining expiration. The app
+owns authentication, localization, subject, sender and delivery. The same theme
+and destination validation as other notices apply.
+
 `renderNoticeHtml(brand, { heading, blocks, language })` from
 `@dustwave/worker-core/email-notice` returns a fluid, inline-styled HTML document.
 Supply a name and six-digit hex colors for the canvas, surface, ink and accent.
