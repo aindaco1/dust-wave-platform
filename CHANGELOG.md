@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.96.0 - 2026-12-27
+
+- Admin Shell 0.34.0 adds responsive Turnstile options. Passwordless sign-in shows the widget only when the visitor needs to interact.
+
 ## 0.95.0 - 2026-12-27
 
 - Admin Shell 0.33.0 accepts supported video links and identifiers and allows localized account controls.

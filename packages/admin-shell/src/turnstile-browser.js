@@ -20,12 +20,17 @@
     return width >= MINIMUM_FLEXIBLE_WIDTH ? "flexible" : "compact";
   }
 
+  function options(container) {
+    return { size: responsiveSize(container), appearance: "interaction-only" };
+  }
+
   Object.defineProperty(scope, "DustWaveAdminShellTurnstile", {
     configurable: false,
     enumerable: false,
     value: Object.freeze({
       minimumFlexibleWidth: MINIMUM_FLEXIBLE_WIDTH,
-      responsiveSize
+      responsiveSize,
+      options
     }),
     writable: false
   });

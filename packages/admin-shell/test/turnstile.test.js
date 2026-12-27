@@ -33,3 +33,12 @@ test("fails small when layout measurement is unavailable", () => {
     "compact"
   );
 });
+
+test("only a required interaction shows a widget and the widget fits its column", async () => {
+  const { turnstileOptions } = await import("../src/turnstile.js");
+  for (const width of [0, 150, 264, 299.9, 300, 720]) {
+    const expected = { appearance: "interaction-only", size: width < 300 ? "compact" : "flexible" };
+    assert.deepEqual(turnstileOptions(container(width)), expected);
+    assert.deepEqual(globalThis.DustWaveAdminShellTurnstile.options(container(width)), expected);
+  }
+});
