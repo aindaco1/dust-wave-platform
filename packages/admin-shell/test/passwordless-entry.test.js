@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {parseHTML} from 'linkedom';
-import {mountPasswordlessEntry,mountAdminAccount} from '../src/passwordless-entry.js';
+import {staticAdminTransport,mountPasswordlessEntry,mountAdminAccount} from '../src/passwordless-entry.js';
 
 test('link confirmation strips the fragment before exchanging and opens the requested dashboard',async t=>{
   const {document}=parseHTML('<html><body><form><p role="status"></p><button type="submit" disabled></button></form></body></html>');
@@ -74,4 +74,41 @@ test('direct links clear immediately and exchange once when visible, with recove
   assert.match(root.textContent,/expired/);
   assert.equal(requests.length,2);
   assert.deepEqual(opened,[home]);
+});
+
+test('static editor sends only the API its tab identity, including upload requests',async()=>{
+  const calls=[],origin='https://api.example.test';
+  const transport=staticAdminTransport({origin,sessionToken:'tab-1',csrfToken:'test',fetchImpl:async(url,options)=>{
+    calls.push({url,options});
+    return Response.json({});
+  }});
+  await transport.fetch('/private',{method:'POST'});
+  assert.equal(calls[0].url,origin+'/private');
+  assert.equal(calls[0].options.credentials,'omit');
+  assert.equal(calls[0].options.redirect,'error');
+  assert.equal(calls[0].options.headers.get('Authorization'),'Bearer tab-1');
+  assert.equal(calls[0].options.headers.get('x-dustwave-csrf'),'test');
+  const headers=new Headers(),xhr={open:(verb,url)=>calls.push({verb,url}),setRequestHeader:(k,v)=>headers.set(k,v)};
+  transport.openUpload(xhr,'/parts?q=1');
+  assert.equal(calls[1].url,origin+'/parts?q=1');
+  assert.equal(headers.get('Authorization'),'Bearer tab-1');
+  assert.equal(headers.get('x-dustwave-csrf'),'test');
+  for(const dest of ['//elsewhere.test','https://elsewhere.test/','data:,text']){
+    assert.throws(()=>transport.fetch(dest));
+    assert.throws(()=>transport.openUpload(xhr,dest));
+  }
+  assert.equal(calls.length,2);
+});
+
+test('static shell keeps the editor inert before sign-in and binds the reviewed API',async()=>{
+  const {staticAdminPage}=await import('../src/static-admin-page.js');
+  const login='<head></head><body><form data-sign-in></form></body>';
+  const editor='<title>Website</title><link rel="stylesheet" href="/admin/style.css"><body><main>Tools</main><script src="/admin/tools.js"></script></body>';
+  const origin='https://api.example.test';
+  const page=staticAdminPage({login,editor,origin});
+  assert.match(page,/connect-src 'self' https:\/\/api.example.test/);
+  assert.match(page,/<template data-dashboard="\/admin\/tools.js".*<main>Tools<\/main><\/template>/);
+  assert.doesNotMatch(page,/<script/);
+  assert.throws(()=>staticAdminPage({login,editor,origin:origin+'/other'}));
+  assert.throws(()=>staticAdminPage({login,editor:editor.replace('/admin/','/else/').replace('tools.js','tools.css'),origin}));
 });

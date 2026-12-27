@@ -1,6 +1,6 @@
 {
   "name": "@dustwave/admin-shell",
-  "version": "0.30.0",
+  "version": "0.31.0",
   "type": "module",
   "exports": {
     "./appearance.css": "./src/appearance.css",
@@ -59,6 +59,7 @@
       "types": "./src/provider-setup.d.ts",
       "default": "./src/provider-setup.js"
     },
+    "./static-admin-page": "./src/static-admin-page.js",
     "./passwordless-entry": "./src/passwordless-entry.js",
     "./passwordless-entry.css": "./src/passwordless-entry.css"
   },

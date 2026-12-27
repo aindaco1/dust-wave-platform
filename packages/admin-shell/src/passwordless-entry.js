@@ -83,8 +83,8 @@ export async function mountPasswordlessEntry(root,{origin,home,action}){
   }catch{message('Verification could not load. Refresh this page to retry.');}
 }
 
-export function mountAdminAccount(root,{csrfToken,login,directory,confirmLeave=()=>true}){
-  const client=new AdminApiClient({baseUrl:location.origin,credentials:'same-origin'});
+export function mountAdminAccount(root,{csrfToken,login,directory,confirmLeave=()=>true,
+  client=new AdminApiClient({baseUrl:location.origin,credentials:'same-origin'}),onLogout=()=>{}}){
   client.setCsrfToken(csrfToken);
   const auth=new PasswordlessAdminSession({client});
   const dialog=document.createElement('dialog');
@@ -122,9 +122,88 @@ export function mountAdminAccount(root,{csrfToken,login,directory,confirmLeave=(
   get('[data-close]').onclick=()=>dialog.close();
   get('[data-logout]').onclick=async()=>{
     if(!confirmLeave())return;
-    try{await auth.logout();location.replace(login);}
+    try{await auth.logout();onLogout();location.replace(login);}
     catch{status.textContent='Unable to sign out. Reload and check your session.';}
   };
   root.onclick=()=>{dialog.showModal();update();};
   return dialog;
+}
+
+// A static site cannot set an HttpOnly cookie for an unrelated API domain.
+// Keep the credential in this tab, scoped to one explicit HTTPS API.
+export function staticAdminTransport({origin,sessionToken,csrfToken,fetchImpl=globalThis.fetch}){
+  function endpoint(path){
+    const url=new URL(path,origin);
+    if(url.protocol!=='https:'||url.origin!==origin)throw new TypeError('Unexpected dashboard API');
+    return url.href;
+  }
+  function headers(method,initial){
+    const result=new Headers(initial);
+    result.set('Authorization','Bearer '+sessionToken);
+    if(!['GET','HEAD'].includes(method))result.set('x-dustwave-csrf',csrfToken);
+    return result;
+  }
+  return {
+    fetch(path,options={}){
+      return fetchImpl(endpoint(path),{...options,headers:headers(options.method||'GET',options.headers),
+        credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});
+    },
+    openUpload(xhr,path){
+      xhr.open('PUT',endpoint(path));
+      for(const [key,value] of headers('PUT'))xhr.setRequestHeader(key,value);
+    }
+  };
+}
+
+// The static template contains public interface markup only. Private data is
+// requested after a successful exchange or live session check on every load.
+export async function mountStaticAdmin({origin,action,login='/admin/'}){
+  if(window.self!==window.top)throw new Error('Dashboard requires a top-level window');
+  const form=document.querySelector('[data-sign-in]');
+  const status=form.querySelector('[role="status"]');
+  const key='dw-admin:'+origin;
+  const forget=()=>{try{sessionStorage.removeItem(key);}catch{}};
+  const auth=new PasswordlessAdminSession({client:new AdminApiClient({baseUrl:origin,credentials:'omit'})});
+  const token=auth.tokenFromFragment();
+  if(token)auth.clearFragment();
+  let sessionToken,csrfToken;
+  try{sessionToken=sessionStorage.getItem(key);}catch{}
+  if(token||sessionToken){
+    status.textContent='Opening dashboard…';
+    try{
+      if(token){
+        await waitForActivation();
+        ({sessionToken,csrfToken}=await auth.exchange(token));
+      }else{
+        const api=staticAdminTransport({origin,sessionToken});
+        const session=new PasswordlessAdminSession({client:new AdminApiClient({baseUrl:origin,fetchImpl:api.fetch})});
+        ({csrfToken}=await session.restore());
+      }
+      if(!sessionToken||!csrfToken)throw Error();
+    }catch(error){
+      if(error.status===401)forget();
+      status.textContent=error.status===401?'Sign-in expired. Request a new link.':'Could not verify your session. Reload or request a new link.';
+      sessionToken=null;
+    }
+  }
+  if(!sessionToken){
+    form.hidden=false;
+    await mountPasswordlessEntry(form,{origin,action});
+    return null;
+  }
+  try{sessionStorage.setItem(key,sessionToken);}catch{}
+  const api=staticAdminTransport({origin,sessionToken,csrfToken});
+  const template=document.querySelector('template[data-dashboard]');
+  document.title=template.dataset.title;
+  document.querySelector('link[href="/admin/login.css"]').remove();
+  document.body.replaceChildren(template.content);
+  const account=document.querySelector('[data-account]');
+  if(account)mountAdminAccount(account,{csrfToken,login,directory:'/v1/admin/users',
+    client:new AdminApiClient({baseUrl:origin,fetchImpl:api.fetch}),onLogout:forget});
+  window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
+  const script=document.createElement('script');
+  script.type='module';
+  script.src=template.dataset.dashboard;
+  document.head.append(script);
+  return api;
 }

@@ -4,9 +4,15 @@ import {readBoundedJson} from './response-body.js';
 
 // The caller owns storage, transport, login challenges, rate limits and grants.
 // remove() must atomically consume and return the record, even under contention.
-export function passwordlessAdmin({cookie,origin,allowed,store,linkSeconds,sessionSeconds,now=Date.now}) {
-  if (!cookie.startsWith('__Host-') || new URL(origin).origin!==origin || !origin.startsWith('https://') ||
+export function passwordlessAdmin({cookie,origin,bearerSite,allowed,store,linkSeconds,sessionSeconds,now=Date.now}) {
+  if (bearerSite!==undefined && (!bearerSite.startsWith('https://') || new URL(bearerSite).origin!==bearerSite))
+    throw new TypeError('Invalid dashboard site');
+  if ((!bearerSite&&!cookie?.startsWith('__Host-')) || new URL(origin).origin!==origin || !origin.startsWith('https://') ||
       ![linkSeconds,sessionSeconds].every(n=>Number.isSafeInteger(n)&&n>0)) throw new TypeError('Invalid session policy');
+  const sessionKind=bearerSite?'tab':'session';
+  const sessionValue=request=>bearerSite
+    ? /^Bearer ([A-Za-z0-9_-]{43})$/.exec(request.headers.get('Authorization'))?.[1]
+    : readSessionCookie(request.headers.get('Cookie'),cookie);
   const options={secure:true,sameSite:'Lax',httpOnly:true,path:'/'};
   const key=(kind,token)=>sha256Hex(kind+':'+token);
   const valid=token=>typeof token==='string'&&/^[A-Za-z0-9_-]{43}$/.test(token);
@@ -24,29 +30,32 @@ export function passwordlessAdmin({cookie,origin,allowed,store,linkSeconds,sessi
     const row=await store.remove(await key('login',token));
     if(!row || !(row.expires>now()) || !await allowed(row.email))return null;
     const value=randomToken(),csrfToken=randomToken();
-    await store.save(await key('session',value),{email:row.email,expires:now()+1000*sessionSeconds,csrf:csrfToken});
+    await store.save(await key(sessionKind,value),{email:row.email,expires:now()+1000*sessionSeconds,csrf:csrfToken});
+    if(bearerSite)return {email:row.email,csrfToken,sessionToken:value};
     return {email:row.email,csrfToken,cookie:createSessionCookie(cookie,value,{...options,maxAgeSeconds:sessionSeconds})};
   }
   async function authorize(request){
     if(new URL(request.url).origin!==origin)return null;
-    const value=readSessionCookie(request.headers.get('Cookie'),cookie);
+    if(bearerSite&&request.headers.get('Origin')!==bearerSite)return null;
+    const value=sessionValue(request);
     if(!valid(value))return null;
-    const row=await store.get(await key('session',value));
+    const row=await store.get(await key(sessionKind,value));
     if(!row || !(row.expires>now()) || !valid(row.csrf) || !await allowed(row.email))return null;
     if(!['GET','HEAD'].includes(request.method) &&
-       (request.headers.get('Origin')!==origin || !timingSafeEqual(request.headers.get('x-dustwave-csrf')||'',row.csrf)))return null;
+       (request.headers.get('Origin')!==(bearerSite||origin) || !timingSafeEqual(request.headers.get('x-dustwave-csrf')||'',row.csrf)))return null;
     return {email:row.email,csrfToken:row.csrf};
   }
   async function logout(request){
     if(request.method!=='POST'||!await authorize(request))return null;
-    await store.remove(await key('session',readSessionCookie(request.headers.get('Cookie'),cookie)));
-    return clearSessionCookie(cookie,options);
+    await store.remove(await key(sessionKind,sessionValue(request)));
+    return bearerSite?true:clearSessionCookie(cookie,options);
   }
   return {issue,exchange,authorize,logout,revoke};
 }
 
-// Only the public link request accepts a separate configured site origin.
-export async function passwordlessResponse(request,operation,{auth,origin,site,siteKey,limit,challenge,send,dispatch}){
+// Cookie sessions accept remote requests only for starting sign-in.
+// A static dashboard explicitly opts into tab-scoped authorization instead.
+export async function passwordlessResponse(request,operation,{auth,origin,site,transport,siteKey,limit,challenge,send,dispatch}){
   const headers=new Headers({'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'});
   const reply=(value,status=200)=>Response.json(value,{headers,status});
   const fail=(status=401)=>reply({error:'sign_in_unavailable'},status);
@@ -55,7 +64,7 @@ export async function passwordlessResponse(request,operation,{auth,origin,site,s
     const row=await auth.authorize(request);
     return row?reply(row):fail();
   }
-  if(request.headers.get('Origin')!==(operation==='start'?site:origin))return fail(403);
+  if(request.headers.get('Origin')!==(operation==='start'||transport==='bearer'?site:origin))return fail(403);
   if(operation==='start'){
     headers.set('Access-Control-Allow-Origin',site);
     headers.set('Vary','Origin');
@@ -71,7 +80,7 @@ export async function passwordlessResponse(request,operation,{auth,origin,site,s
   if(operation==='logout'){
     const cookie=await auth.logout(request);
     if(!cookie)return fail();
-    headers.set('Set-Cookie',cookie);
+    if(typeof cookie==='string')headers.set('Set-Cookie',cookie);
     return reply({ok:true});
   }
   if(!['start','exchange'].includes(operation))return fail(404);
@@ -81,6 +90,7 @@ export async function passwordlessResponse(request,operation,{auth,origin,site,s
   if(operation==='exchange'){
     const row=await auth.exchange(body?.token);
     if(!row)return fail();
+    if(row.sessionToken)return reply(row);
     headers.set('Set-Cookie',row.cookie);
     return reply({email:row.email,csrfToken:row.csrfToken});
   }
@@ -122,7 +132,10 @@ export async function adminDirectory(request,{identity,owners,list,add,remove}){
 // operation, the address policy, challenge and delivery callbacks.
 export function siteAdmin(options){
   const {origin,owners,hasGrant,store,linkSeconds,sessionSeconds,cookie}=options;
+  if(options.transport!==undefined&&options.transport!=='bearer')throw new TypeError('Unknown session transport');
+  if(options.transport==='bearer'&&!options.site)throw new TypeError('Missing dashboard site');
   const auth=passwordlessAdmin({origin,cookie,store,linkSeconds,sessionSeconds,
+    bearerSite:options.transport==='bearer'?options.site:undefined,
     allowed:email=>owners.includes(email)||hasGrant(email)});
   const routes=new Map([['/v1/admin/auth/start','start'],['/v1/admin/auth/exchange','exchange'],
     ['/v1/admin/session','session'],['/v1/admin/logout','logout']]);
@@ -135,4 +148,24 @@ export function siteAdmin(options){
       challenge:token=>options.challenge(request,token),
       limit:(kind,email)=>options.limit(request,kind,email)});
   }};
+}
+
+// Wrap only dashboard API routes. The handler must still authorize each
+// private operation. Preflight never invokes it or grants credentials.
+export async function serveStaticAdmin(request,{origin,site},handle){
+  if(new URL(request.url).origin!==origin||!site||request.headers.get('Origin')!==site)
+    return new Response(null,{status:403,headers:{'Cache-Control':'no-store'}});
+  const preflight=request.method==='OPTIONS';
+  const result=preflight?new Response(null,{status:204}):await handle();
+  const headers=new Headers(result.headers);
+  headers.set('Cache-Control','private, no-store');
+  headers.set('X-Content-Type-Options','nosniff');
+  headers.set('Access-Control-Allow-Origin',site);
+  headers.append('Vary','Origin');
+  if(preflight){
+    headers.set('Access-Control-Allow-Methods','GET, POST, PUT, DELETE');
+    headers.set('Access-Control-Allow-Headers','authorization, content-type, x-dustwave-csrf');
+    headers.set('Access-Control-Max-Age','600');
+  }
+  return new Response(result.body,{status:result.status,headers});
 }

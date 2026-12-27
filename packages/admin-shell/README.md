@@ -413,3 +413,21 @@ Import `mountPasswordlessEntry` from `passwordless-entry` on the public form and
 ### Multi-page navigation
 
 Use `renderAdminNavigation(links, current, label)` from `navigation` in the site header at build time. Pass ordered `[path, text]` pairs and the exact active path. The helper escapes text and marks one link with `aria-current="page"`. Duplicate, non-root-relative or missing active paths throw. Keep routes, branding, account controls and styles in the application. Use the tabs module for panels in one document.
+
+### Static dashboard on a separate site
+
+Use `staticAdminPage` at build time with a trusted sign-in template and a
+public editor shell. Keep all private fields, data and authorization decisions
+on the API. The editor template needs a title, stylesheet, body and one
+external module under `/admin/`. Invalid input fails the build.
+
+Export the result of `await mountStaticAdmin({origin, action})` from the
+sign-in module. The shared entry removes the link fragment, waits for the
+page to be visible and restores access from the API on reload. The editor
+module starts only after verification. Use the returned transport's `fetch`
+or `openUpload` for requests to that API. No other origin receives credentials.
+A denied or expired session returns to the sign-in form. Storage is scoped
+to the tab and website. If storage is unavailable, reloading requires sign-in.
+Only use this on a trusted site with a restrictive script policy. Any script
+running on that origin could read the tab session. Prefer the existing
+HttpOnly cookie mode where the deployment supports it.
