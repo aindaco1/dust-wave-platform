@@ -1,15 +1,23 @@
 // Conservative ZIP-level adapter. Data licensing/provenance: data/open-us-tax.NOTICE.
 // This is a general-rate estimate, not an address geocoder or a taxability/nexus engine.
 import snapshot from '../data/open-us-tax.json' with { type: 'json' };
+import editions from '../data/state-rates.json' with { type: 'json' };
+import { resolveStateRate } from './state-rates.js';
 
-export function resolveOpenUsTax(postalCode, { data = snapshot, now = Date.now() } = {}) {
+export function resolveOpenUsTax(postalCode, { data = snapshot, now = Date.now(),
+    stateData = data === snapshot ? editions : null } = {}) {
+  if (data.schemaVersion !== 1 || !Number.isFinite(now)) return null;
   const today = new Date(now).toISOString().slice(0, 10);
-  const updated = Date.parse(data.sourceUpdatedAt);
-  if (data.schemaVersion !== 1 || !data.sourceUpdatedAt ||
-      !Number.isFinite(updated) || now < updated || now >= updated + 90 * 86400000) return null;
   const zip = String(postalCode || '').match(/^(\d{5})(?:-\d{4})?$/)?.[1];
   const ids = zip && data.zipCodes[zip];
   if (!ids?.length) return null;
+  if (stateData) {
+    const local = resolveStateRate(data, stateData, ids, now);
+    if (local) return local;
+  }
+  const updated = Date.parse(data.sourceUpdatedAt);
+  if (!data.sourceUpdatedAt ||
+      !Number.isFinite(updated) || now < updated || now >= updated + 90 * 86400000) return null;
   const components = [];
   for (const id of ids) {
     const authority = data.authorities[id];
@@ -49,7 +57,8 @@ export function buildOpenUsTaxQuote({ destination, subtotalCents, shippingCents 
     return { label: entry.label, rate: directCharge ? entry.rate / 1_000_000 : 0,
       taxableSubtotalCents, taxableShippingCents: 0, taxCents };
   });
-  return { provider: 'open_us', source: 'opensalestax_zip_snapshot', estimated: true, coverage: 'zip_local',
+  return { provider: 'open_us', source: local.dataVersion.startsWith('state-')
+    ? 'state_agency_zip_snapshot' : 'opensalestax_zip_snapshot', estimated: true, coverage: 'zip_local',
     dataVersion: local.dataVersion, sourceUpdatedAt: local.sourceUpdatedAt,
     taxCents: allocatedTaxCents, effectiveRate: directCharge ? local.ratePartsPerMillion / 1_000_000 : 0,
     taxableSubtotalCents, taxableShippingCents: 0, shippingTaxed: false, destination,

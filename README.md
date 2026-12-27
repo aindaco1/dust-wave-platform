@@ -29,7 +29,7 @@ repository contribution rules.
 | `@dustwave/worker-core` | [Worker HTTP, security, providers, sessions, logging, and outbox mechanics](packages/worker-core/README.md) | `0.28.0`|
 | `@dustwave/shipping-core` | [Shipping profiles, quotes, USPS transport, and country data](packages/shipping-core/README.md) | `0.2.1`|
 | `@dustwave/admin-shell` | [Admin clients, appearance controls, field help, setup cards, editors and share assets](packages/admin-shell/README.md) | `0.34.0`|
-| `@dustwave/tax-core` | [Destination normalization, manual calculation, and provider transport](packages/tax-core/README.md) | `0.4.1`|
+| `@dustwave/tax-core` | [Destination normalization, manual calculation, and provider transport](packages/tax-core/README.md) | `0.5.0`|
 | `@dustwave/test-core` | [Browser test helpers and advisory evaluation](packages/test-core/README.md) | `0.9.0`|
 | `@dustwave/design-core` | [Compile-time Sass foundations, forms, layout, and components](packages/design-core/README.md) | `0.4.0`|
 | `@dustwave/site-shell` | [Classic browser navigation, sharing, announcements, forms, and cart display](packages/site-shell/README.md) | `0.11.0`|
