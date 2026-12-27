@@ -28,6 +28,31 @@ For individual checks, use `npm test`, `npm run security:secrets`, or
 `npm run security:audit`. Consumer migration and release gates are separate;
 see [consumer adoption](consumer-adoption.md).
 
+## Which CI jobs run
+
+Every pull request and push to `main` starts the Linux `changes` job. It scans
+tracked files for secrets and audits the lockfile once. Keep this check required
+where branch rules enforce CI. [Job selection](../scripts/ci-scope.mjs) uses the
+PR merge base or the entire push, including both sides of a rename. Unknown
+top-level paths, missing history, rewritten pushes and changes to CI or its
+selector run the full matrix.
+
+| Change | Additional checks |
+| --- | --- |
+| Workspace packages, manifests, scripts, root release docs and Node recipes | Node 22 and 24 |
+| Inventory Core | Inventory expiry model plus Node tests |
+| Jekyll recipe or one of its pinned packages | Jekyll build. Package changes also run Node tests |
+| Native or its test script | Three FluidAudio versions |
+| Desktop or its test script | Three Sparkle versions |
+| Support | Desktop matrix, with the standalone Swift tests and iOS build on the first leg only |
+| Qt | Qt build and tests |
+| Display fixtures | Mocked Python tests in the Linux job |
+| Other documentation | Security checks only |
+
+Blood, GPUI and Drift keep their own filtered workflows. Run
+`node --test scripts/ci-scope.test.mjs` after editing the routing rules.
+When adding a dependency between stacks, include both the path and a test.
+
 ## Secret audit behavior
 
 The [secret-audit script](../scripts/scan-tracked-secrets.mjs) performs a

@@ -14,7 +14,40 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      node: ${{ steps.scope.outputs.node }}
+      inventory: ${{ steps.scope.outputs.inventory }}
+      jekyll: ${{ steps.scope.outputs.jekyll }}
+      native: ${{ steps.scope.outputs.native }}
+      desktop: ${{ steps.scope.outputs.desktop }}
+      support: ${{ steps.scope.outputs.support }}
+      qt: ${{ steps.scope.outputs.qt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '24.22.1'
+      - name: Select checks from the complete Git comparison
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: node scripts/ci-scope.mjs
+      - name: Scan tracked files and audit the lockfile
+        run: npm run security:secrets && npm run security:audit
+      - name: Test display fixture lifecycle
+        if: steps.scope.outputs.display == 'true'
+        run: python3 -m unittest discover -s tools/macos-display -p 'test_*.py'
+
   verify-inventory-expiry:
+    needs: changes
+    if: needs.changes.outputs.inventory == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -27,6 +60,8 @@ jobs:
       - run: npm run verify:inventory-expiry
 
   native:
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
     runs-on: xcode-27
     timeout-minutes: 20
     strategy:
@@ -41,6 +76,8 @@ jobs:
           bash scripts/test-native-version.sh "$FLUIDAUDIO_VERSION"
 
   test:
+    needs: changes
+    if: needs.changes.outputs.node == 'true'
     strategy:
       matrix:
         node: ['22.23.4', '24.22.1']
@@ -56,10 +93,12 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Run security gates and tests
-        run: npm run check
+      - name: Run workspace tests
+        run: npm test
 
   jekyll-recipe:
+    needs: changes
+    if: needs.changes.outputs.jekyll == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -77,6 +116,8 @@ jobs:
         run: npm run test:recipes:jekyll
 
   desktop:
+    needs: changes
+    if: needs.changes.outputs.desktop == 'true'
     runs-on: xcode-27
     timeout-minutes: 10
     strategy:
@@ -90,11 +131,11 @@ jobs:
         env:
           SPARKLE_VERSION: ${{ matrix.sparkle }}
         run: bash scripts/test-desktop-version.sh "$SPARKLE_VERSION"
-      - name: Test display fixture lifecycle
-        run: python3 -m unittest discover -s tools/macos-display -p 'test_*.py'
       - name: Test shared Apple support
+        if: needs.changes.outputs.support == 'true' && strategy.job-index == 0
         run: swift test --package-path support
       - name: Build support for the iOS 17 simulator minimum
+        if: needs.changes.outputs.support == 'true' && strategy.job-index == 0
         run: >-
           xcodebuild -scheme DustWaveSupport -destination 'generic/platform=iOS Simulator'
           -derivedDataPath "$RUNNER_TEMP/support-ios" IPHONEOS_DEPLOYMENT_TARGET=17.0
@@ -102,6 +143,8 @@ jobs:
         working-directory: support
 
   qt:
+    needs: changes
+    if: needs.changes.outputs.qt == 'true'
     runs-on: xcode-27
     timeout-minutes: 15
     steps:
