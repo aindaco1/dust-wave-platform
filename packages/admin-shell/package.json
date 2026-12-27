@@ -24,7 +24,7 @@
       "default": "./src/marketing-assets.js"
     },
     "./field-help-browser": "./src/field-help-browser.js",
-    "./navigation": "./src/navigation.js",
+    "./navigation": { "types": "./src/navigation.d.ts", "default": "./src/navigation.js" },
     "./email-list": "./src/email-list.js",
     "./email-list.css": "./src/email-list.css",
     "./multi-item-input-browser": "./src/multi-item-input-browser.js",
