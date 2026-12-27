@@ -53,6 +53,23 @@ Blood, GPUI and Drift keep their own filtered workflows. Run
 `node --test scripts/ci-scope.test.mjs` after editing the routing rules.
 When adding a dependency between stacks, include both the path and a test.
 
+### Preview the checks for a branch
+
+Fetch the target branch and run the same selector from the repository root.
+Use your PR's target in place of `origin/main` if it differs.
+
+```sh
+GITHUB_EVENT_NAME=pull_request GITHUB_OUTPUT=/dev/null \
+  BASE_SHA="$(git rev-parse --verify origin/main)" \
+  HEAD_SHA="$(git rev-parse --verify HEAD)" \
+  node scripts/ci-scope.mjs
+```
+
+The preview compares committed files. Each `true` flag adds the corresponding
+checks to the Linux security checks. For a change confined to `docs/`, expect all
+flags to be `false`. If the selection looks too broad, check the merge base and
+look for `No reliable comparison` in the log before retrying a workflow.
+
 ## Secret audit behavior
 
 The [secret-audit script](../scripts/scan-tracked-secrets.mjs) performs a
