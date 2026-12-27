@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.95.0 - 2026-12-27
+
+- Admin Shell 0.33.0 accepts supported video links and identifiers and allows localized account controls.
+
 ## 0.94.0 - 2026-12-27
 
 - Admin Shell 0.32.0 previews a derived field while the editor types and preserves an existing identifier. Products retain their naming and collision rules.

@@ -440,3 +440,9 @@ to the tab and website. If storage is unavailable, reloading requires sign-in.
 Only use this on a trusted site with a restrictive script policy. Any script
 running on that origin could read the tab session. Prefer the existing
 HttpOnly cookie mode where the deployment supports it.
+
+### Video links and account language
+
+`resolveVideoLink(provider, value)` accepts a public YouTube, Vimeo or Instagram code or matching HTTPS link. It returns `{id, href}` or `null`. `syncVideoField(input, link, provider, invalidMessage)` updates native validity and the preview anchor on user input. Consumers select the provider, supply localized copy, set requiredness and validate stored IDs independently. A preview makes no network request until clicked. Keep existing data untouched on initialization.
+
+`mountAdminAccount` accepts optional `labels` as plain text, falling back to English per key. The confirmation message `confirmRemove` may contain `{email}`.

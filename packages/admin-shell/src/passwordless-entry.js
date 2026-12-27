@@ -83,16 +83,26 @@ export async function mountPasswordlessEntry(root,{origin,home,action}){
   }catch{message('Verification could not load. Refresh this page to retry.');}
 }
 
-export function mountAdminAccount(root,{csrfToken,login,directory,confirmLeave=()=>true,
+export function mountAdminAccount(root,{csrfToken,login,directory,labels={},confirmLeave=()=>true,
   client=new AdminApiClient({baseUrl:location.origin,credentials:'same-origin'}),onLogout=()=>{}}){
   client.setCsrfToken(csrfToken);
   const auth=new PasswordlessAdminSession({client});
   const dialog=document.createElement('dialog');
   dialog.className='dw-account';
-  dialog.setAttribute('aria-label','Admin account');
-  dialog.innerHTML='<button type="button" data-close>Close</button><h2>Admin account</h2><p data-identity></p><div data-users hidden><h3>Manage admins</h3><ul></ul><form><label>New admin email<input name="email" autocomplete="off" required type="email" maxlength="254"></label><button>Add admin</button></form><p>Added admins can use this dashboard. Only owners can change access.</p></div><p role="status"></p><button type="button" data-logout>Sign out</button>';
+  const copy={
+    account:'Admin account',close:'Close',manage:'Manage admins',email:'New admin email',add:'Add admin',
+    hint:'Added admins can use this dashboard. Only owners can change access.',logout:'Sign out',owner:'Owner',
+    remove:'Remove',confirmRemove:'Remove access for {email}?',removed:'Access removed.',
+    added:'Admin added. Share the sign-in page with them.',expired:'Sign in again.',
+    retry:'Check the address and try again.',logoutError:'Unable to sign out. Reload and check your session.',
+    ...labels
+  };
+  dialog.setAttribute('aria-label',copy.account);
+  dialog.innerHTML='<button type="button" data-close></button><h2></h2><p data-identity></p><div data-users hidden><h3></h3><ul></ul><form><label><span></span><input name="email" autocomplete="off" required type="email" maxlength="254"></label><button></button></form><p></p></div><p role="status"></p><button type="button" data-logout></button>';
   document.body.append(dialog);
   const get=selector=>dialog.querySelector(selector);
+  for(const [selector,key] of Object.entries({'[data-close]':'close',h2:'account',h3:'manage','label span':'email',
+    'form button':'add','[data-users] p':'hint','[data-logout]':'logout'}))get(selector).textContent=copy[key];
   const status=get('[role="status"]');
   let busy=false;
   async function update(body){
@@ -105,17 +115,17 @@ export function mountAdminAccount(root,{csrfToken,login,directory,confirmLeave=(
       get('ul').replaceChildren();
       for(const {email,owner} of result.users||[]){
         const item=document.createElement('li');
-        item.textContent=email+(owner?' · Owner':' ');
+        item.textContent=email+(owner?' · '+copy.owner:' ');
         if(!owner){
           const button=document.createElement('button');
-          button.textContent='Remove';
-          button.onclick=()=>{if(confirm('Remove access for '+email+'?'))update({op:'remove',email});};
+          button.textContent=copy.remove;
+          button.onclick=()=>{if(confirm(copy.confirmRemove.replace('{email}',()=>email)))update({op:'remove',email});};
           item.append(button);
         }
         get('ul').append(item);
       }
-      if(body){get('form').reset();status.textContent=body.op==='remove'?'Access removed.':'Admin added. Share the sign-in page with them.';}
-    }catch(error){status.textContent=error.status===401?'Sign in again.':'Check the address and try again.';}
+      if(body){get('form').reset();status.textContent=body.op==='remove'?copy.removed:copy.added;}
+    }catch(error){status.textContent=error.status===401?copy.expired:copy.retry;}
     finally{busy=false;}
   }
   get('form').onsubmit=e=>{e.preventDefault();update({op:'add',email:get('input').value.trim()});};
@@ -123,7 +133,7 @@ export function mountAdminAccount(root,{csrfToken,login,directory,confirmLeave=(
   get('[data-logout]').onclick=async()=>{
     if(!confirmLeave())return;
     try{await auth.logout();onLogout();location.replace(login);}
-    catch{status.textContent='Unable to sign out. Reload and check your session.';}
+    catch{status.textContent=copy.logoutError;}
   };
   root.onclick=()=>{dialog.showModal();update();};
   return dialog;

@@ -27,7 +27,10 @@ test('link confirmation strips the fragment before exchanging and opens the requ
   await form.onsubmit({preventDefault(){}});
   assert.equal(opened,'/site');
   const button=document.createElement('button');
-  const dialog=mountAdminAccount(button,{csrfToken:'issued',directory:'/users'});
+  const dialog=mountAdminAccount(button,{csrfToken:'issued',directory:'/users',labels:{account:'Cuenta',close:'Cerrar <b>'}});
+  assert.equal(dialog.querySelector('h2').textContent,'Cuenta');
+  assert.equal(dialog.querySelector('[data-close]').textContent,'Cerrar <b>');
+  assert.equal(dialog.querySelector('[data-logout]').textContent,'Sign out');
   dialog.showModal=()=>{};
   button.onclick();
   await new Promise(resolve=>setImmediate(resolve));
