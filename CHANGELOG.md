@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.97.0 - 2026-12-27
+
+- Tax Core 0.5.0 builds reviewed general-rate estimates from eight state feeds, tracks source age independently and keeps the 90-day cutoff. Pool, Store and Burners can pin the same Worker data.
+
 ## 0.96.0 - 2026-12-27
 
 - Admin Shell 0.34.0 adds responsive Turnstile options. Passwordless sign-in shows the widget only when the visitor needs to interact.

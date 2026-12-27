@@ -14,32 +14,46 @@ concurrency:
 
 jobs:
   refresh:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      STATE_TAX_CANDIDATE: state-rates.json
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          submodules: recursive
+          persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: '24.22.1'
-          cache: npm
-      - run: npm ci
-      - name: Fetch and validate the public snapshot
-        id: refresh
-        run: node packages/tax-core/src/open-us-tax-updater.js --output=packages/tax-core/data/open-us-tax.json
-      - name: Verify tax calculations and fallback behavior
+      - name: Install locked data readers and check the parsers
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tax"
+          "$RUNNER_TEMP/tax/bin/pip" install --only-binary=:all: --require-hashes -r packages/tax-core/refresh/requirements.txt
+          "$RUNNER_TEMP/tax/bin/python" -B -m unittest discover -s packages/tax-core/refresh
+      - name: Build the candidate from public state tables
+        shell: bash
+        run: |
+          ulimit -v 1572864
+          "$RUNNER_TEMP/tax/bin/python" -B packages/tax-core/refresh/build.py --output "$STATE_TAX_CANDIDATE" | tee refresh.log
+          cat refresh.log >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify every candidate ZIP, expiry and fallback behavior
         run: node --test packages/tax-core/test/*.test.js
-      - name: Upload candidate for review
-        if: always() && steps.refresh.outcome == 'success'
+      - name: Compare with the reviewed snapshot
+        id: compare
+        run: |
+          if ! cmp -s packages/tax-core/data/state-rates.json "$STATE_TAX_CANDIDATE"; then
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+            echo '::warning::New tax candidate. Review the differences before releasing Platform and advancing the three pins.'
+            echo '### Review required before adoption' >> "$GITHUB_STEP_SUMMARY"
+            echo 'Compare the attached state-rates.json with packages/tax-core/data/state-rates.json. No rates were activated.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'No changes to the reviewed state tables.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload validated changes for review
+        if: steps.compare.outputs.changed == 'true'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: open-tax-data-${{ github.run_id }}
-          path: packages/tax-core/data/open-us-tax.json
+          path: state-rates.json
+          if-no-files-found: error
           retention-days: 30
-      - name: Require review when rates change
-        run: |
-          if ! git diff --exit-code --quiet -- packages/tax-core/data/open-us-tax.json; then
-            echo 'Tax data changed. Review the uploaded snapshot, commit it, and release through the normal gate.' >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
