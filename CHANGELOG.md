@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.93.0 - 2026-12-26
+
+- Admin Shell 0.31.0 builds and opens a static dashboard on its public site with a tab-scoped API session.
+- Worker Core 0.28.0 adds opt-in bearer sessions with exact site checks for static admin clients. Existing cookie policies remain the default.
+
 ## 0.92.0 - 2026-12-26
 
 - Worker Core 0.27.0 pairs branded HTML with plain text for sign-in links using the existing transactional email theme.

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {passwordlessAdmin,adminDirectory,passwordlessResponse,siteAdmin} from '../src/passwordless.js';
+import {serveStaticAdmin,passwordlessAdmin,adminDirectory,passwordlessResponse,siteAdmin} from '../src/passwordless.js';
 
 test('link and session secrets are hashed and bound to the current admin list',async()=>{
   const origin='https://admin.example.test',email='admin@example.test';
@@ -84,4 +84,40 @@ test('site admin denies unidentified requests to directory and exposes only the 
   assert.equal((await get('users')).status,401);
   assert.equal((await get('session')).status,401);
   assert.equal((await get('anything')).status,404);
+});
+
+test('static dashboard requires its exact site, a tab token and CSRF, with no cookie fallback',async()=>{
+  const origin='https://api.example',site='https://book.example',email='admin@example.test';
+  const records=new Map(),jobs=[];
+  let link;
+  const api=siteAdmin({origin,site,transport:'bearer',owners:[email],hasGrant:()=>false,
+    linkSeconds:60,sessionSeconds:600,cookie:'__Host-test',siteKey:'test',
+    challenge:()=>true,limit:()=>true,send:(_,value)=>{link=value;},
+    store:{save:(k,v)=>records.set(k,v),get:k=>records.get(k),
+      remove:k=>{const row=records.get(k);records.delete(k);return row;}}});
+  const call=(path,method='GET',headers={},body)=> {
+    const req=new Request(origin+'/v1/admin/'+path,{method,headers:{origin:site,'Content-Type':'application/json',...headers},
+      body:body&&JSON.stringify(body)});
+    return serveStaticAdmin(req,{origin,site},()=>api.handle(req,p=>jobs.push(p)));
+  };
+  const options=await call('auth/exchange','OPTIONS');
+  assert.equal(options.status,204);
+  assert.equal(options.headers.get('Access-Control-Allow-Origin'),site);
+  assert.equal(options.headers.get('Access-Control-Allow-Credentials'),null);
+  assert.equal((await call('auth/start','OPTIONS',{origin:site+'.invalid'})).status,403);
+  await call('auth/start','POST',{},{email,turnstileToken:'test'});
+  await Promise.all(jobs);
+  const exchange=()=>call('auth/exchange','POST',{},{token:link});
+  const first=await exchange();
+  assert.equal(first.headers.get('set-cookie'),null);
+  const {sessionToken,csrfToken}=await first.json();
+  assert.equal(sessionToken.length,43);
+  assert.equal((await exchange()).status,401);
+  const auth={authorization:'Bearer '+sessionToken};
+  assert.equal((await call('session','GET',{cookie:'__Host-test='+sessionToken})).status,401);
+  assert.equal((await call('session','GET',{...auth,origin:origin})).status,403);
+  assert.equal((await call('session','GET',auth)).status,200);
+  assert.equal((await call('logout','POST',auth)).status,401);
+  assert.equal((await call('logout','POST',{...auth,'x-dustwave-csrf':csrfToken})).status,200);
+  assert.equal((await call('session','GET',auth)).status,401);
 });

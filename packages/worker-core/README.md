@@ -233,3 +233,16 @@ The application must bind each challenge to the session and operation, enforce a
 The `passwordless` entry expects an HTTPS origin, a `__Host-` cookie and application-owned timeouts, an async grant check and storage. Store keys are SHA-256 digests. Store `remove` must atomically return and delete one row. Recheck grants on each request. The application owns rate limiting, Turnstile verification, email transport, cleanup and database migrations. Configure an exact origin for the public login form. Challenge errors fail closed. The link request always returns the same accepted response for unknown and enrolled addresses. A failed send invalidates the link. No transport retry occurs. Exchange rejects expired or consumed links. Authorize every directory operation first. Only configured owners can list or modify accounts. Revoke current links and sessions when removing a grant.
 
 `siteAdmin` connects these helpers to the Admin Shell paths and returns `authorize` and `handle`. Inject a grant lookup, owner list, atomic store, directory operations, rate limit, proof verification and email delivery. Keep the application’s route and role checks in its own Worker.
+
+### Separate static admin client
+
+Use `siteAdmin` with `transport: 'bearer'` only for a static dashboard at
+a known HTTPS `site` calling a separate HTTPS API `origin`. Wrap only its API
+routes in `serveStaticAdmin(request, {site, origin}, handler)`. Preflight
+never runs the handler. Missing or foreign origins fail closed. Keep public
+forms, publication jobs and webhook authorization outside the wrapper.
+
+The exchange returns a session token and CSRF token to that site. Only a
+bearer header authenticates later requests. Mutations still require CSRF.
+Tab sessions use a separate hash namespace, the same server-side expiration
+and current grants. The default cookie transport does not accept tab tokens.
