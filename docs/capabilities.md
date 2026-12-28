@@ -36,6 +36,7 @@ the packages the project needs. There is no shared application runtime.
 | Reliable npm audit evidence | `release-core/dependency-audit` (Node only) | Process adapter, directories, scopes, minimum severity and release decision |
 | Static site foundations | `design-core`, `site-shell`, `build-core`, `media-core` | Jekyll wiring, layouts, content, routes and publishing |
 | Captions, alignment and local product videos | `timed-text`, `product-video-core` | Models, media, transcript policy, app integration and output acceptance |
+| Animated bars from CSV | [Standalone chart example](animated-charts-plan.md) | Source data, labels, styling, host tools and publication |
 
 ## Starting a project
 

@@ -11,6 +11,8 @@ quick-start commands.
   rollback evidence, and the dated adoption snapshot.
 - [Choose an existing primitive](capabilities.md): capability lookup, project
   starting points and reusable pin assertions.
+- [Animated charts on demand](animated-charts-plan.md) shows how to turn
+  a two-column CSV into a video and still with the standalone example.
 - [Forms implementation plan](forms-plan.md) proposes a bilingual dashboard
   builder, same-site embeds, Turnstile verification and Resend notifications.
 - [Desktop adoption](desktop-adoption.md): signed updater and reviewed-report boundaries, consumer policies and rollback.
