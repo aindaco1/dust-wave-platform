@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from build import BASE, bindings, candidate, direct_groups, save
-from sources import UTC, alaska_zips, fetch, ppm, source
+from sources import UTC, alaska, alaska_zips, fetch, ppm, source
 from streamlined import combined, general_rates, sst_rows, streamlined, unanimous_zips, revision_date
 
 NOW = datetime(2026, 12, 27, tzinfo=UTC)
@@ -167,3 +167,10 @@ class RefreshTests(unittest.TestCase):
         claims = {'82930': {'WY'}}
         self.assertEqual(unanimous_zips([','.join(row)], 'UT', '20270101', '20270331', (0, 0, 1), claims), {})
         self.assertEqual(claims['82930'], {'UT', 'WY'})
+
+    def test_ak_without_listing_still_requires_dated_source_files(self):
+        with patch('sources.fetch', return_value=(b'<html></html>', None)) as request:
+            with self.assertRaisesRegex(ValueError, 'Missing agency modification date'):
+                next(alaska(NOW.date(), {}))
+            self.assertEqual(request.call_args.args[0],
+                             'https://arsstc.org/wp-content/uploads/2026/12/ARSSTC-Sales-Tax-Rate-Sheet-12-1-26.xlsx')

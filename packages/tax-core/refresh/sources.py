@@ -414,12 +414,18 @@ def alaska(today, groups):
     for start in (today.replace(day=1), next_month(today)):
         label = f'{start.month}-1-'
         urls = []
-        for name in ('ARSSTC-Sales-Tax-Rate-Sheet-' + label + start.strftime('%y'),
-                     'ARRSTC-Sales-Tax-Rate-Sheet-with-Zip-Codes-' + label + str(start.year)):
-            urls.extend(set(re.findall(r'href="(' + root + name + r'\.xlsx)"', page)))
+        names = ('ARSSTC-Sales-Tax-Rate-Sheet-' + label + start.strftime('%y'),
+                 'ARRSTC-Sales-Tax-Rate-Sheet-with-Zip-Codes-' + label + str(start.year))
+        for name in names:
+            matches = set(re.findall(r'href="(' + root + name + r'\.xlsx)"', page))
+            require(len(matches) <= 1, 'Ambiguous Alaska workbook')
+            urls.extend(matches)
         if not urls:
-            require('Sales-Tax-Rate-Sheet-with-Zip-Codes-' in page, 'Missing Alaska listing')
-            continue
+            if start > today:
+                continue
+            # Some hosts receive an empty listing. Require both original
+            # dated commission workbooks even when discovery is unavailable.
+            urls = [f'https://arsstc.org/wp-content/uploads/{start:%Y/%m}/{name}.xlsx' for name in names]
         require(len(urls) == 2, 'Missing paired Alaska rate sheets')
         general, rates_meta = source(urls[0])
         zips, zip_meta = source(urls[1])
