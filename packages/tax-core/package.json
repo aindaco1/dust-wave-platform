@@ -1,6 +1,6 @@
 {
   "name": "@dustwave/tax-core",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "bin": {
     "dustwave-update-nm-grt-starter": "./bin/update-nm-grt-starter.mjs"
   },

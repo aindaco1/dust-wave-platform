@@ -24,8 +24,13 @@ test('each reviewed rate and ZIP binding matches the edition digest and coverage
       const now = Math.max(Date.parse(edition.from) + day / 2, ...edition.files.map(f => Date.parse(f.updated)));
       let count = 0;
       for (const [group, values] of Object.entries(edition.rates)) {
-        for (const zip of groups.get(group)) {
+        const zips = /^z\d{5}$/.test(group) ? [group.slice(1)] : groups.get(group);
+        for (const zip of zips) {
           const result = resolveOpenUsTax(zip, { now, stateData: editions });
+          if (edition.excludedZips?.includes(zip)) {
+            assert.equal(result, null, zip);
+            continue;
+          }
           assert.equal(result?.state, state, zip);
           assert.equal(result.dataVersion, 'state-' + state + ':' + sha256);
           assert.equal(result.ratePartsPerMillion, values.reduce((a, b) => a + b));

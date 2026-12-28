@@ -9,12 +9,16 @@ export function resolveOpenUsTax(postalCode, { data = snapshot, now = Date.now()
   if (data.schemaVersion !== 1 || !Number.isFinite(now)) return null;
   const today = new Date(now).toISOString().slice(0, 10);
   const zip = String(postalCode || '').match(/^(\d{5})(?:-\d{4})?$/)?.[1];
-  const ids = zip && data.zipCodes[zip];
-  if (!ids?.length) return null;
+  if (!zip) return null;
+  const ids = data.zipCodes[zip] || [];
   if (stateData) {
-    const local = resolveStateRate(data, stateData, ids, now);
+    const local = resolveStateRate(data, stateData, ids, now, zip);
     if (local) return local;
+    // A geographic veto must also block an older, still-fresh legacy rate.
+    const previousState = data.authorities[ids[0]]?.state;
+    if (stateData.states?.[previousState]?.some(p => p.excludedZips?.includes(zip))) return null;
   }
+  if (!ids.length) return null;
   const updated = Date.parse(data.sourceUpdatedAt);
   if (!data.sourceUpdatedAt ||
       !Number.isFinite(updated) || now < updated || now >= updated + 90 * 86400000) return null;
@@ -48,6 +52,10 @@ export function buildOpenUsTaxQuote({ destination, subtotalCents, shippingCents 
   const local = resolveOpenUsTax(destination.postalCode, { now });
   if (!local || (destination.state && destination.state !== local.state)) return null;
   const taxableSubtotalCents = Math.max(0, Number(subtotalCents) || 0);
+  // Without line items we cannot apply per-article caps. Stay below every
+  // supported local limit, even when a multi-item order might qualify.
+  if ((local.state === 'AK' && taxableSubtotalCents > 50000) ||
+      (local.state === 'TN' && taxableSubtotalCents > 30000)) return null;
   let cumulativeRate = 0, allocatedTaxCents = 0;
   const breakdown = local.components.map((entry) => {
     cumulativeRate += directCharge ? entry.rate : 0;
