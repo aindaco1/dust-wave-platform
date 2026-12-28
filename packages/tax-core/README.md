@@ -43,7 +43,8 @@ See the [public exports](package.json), [source contracts](src/), and
 
 The [state refresh and review guide](refresh/README.md) describes Monday's
 build, data provenance, local validation and release procedure. Tax Core uses
-the reviewed ZIP crosswalk in `data/open-us-tax.json` and state editions in
+both independent agency ZIP boundaries and the reviewed crosswalk in
+`data/open-us-tax.json`. The state editions live in
 `data/state-rates.json`. A state edition returns source
 `state_agency_zip_snapshot` with the state and edition digest in `dataVersion`.
 A combined rate is one breakdown item. The legacy OpenSalesTax importer remains

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.98.0 - 2026-12-27
+
+- Tax Core 0.6.0 checks 19 state sources. Whole-ZIP estimates require matching general rates and consistent boundaries. State calendars, source dates, local limits and geographic exclusions preserve regional fallback.
+
 ## 0.97.0 - 2026-12-27
 
 - Tax Core 0.5.0 builds reviewed general-rate estimates from eight state feeds, tracks source age independently and keeps the 90-day cutoff. Pool, Store and Burners can pin the same Worker data.

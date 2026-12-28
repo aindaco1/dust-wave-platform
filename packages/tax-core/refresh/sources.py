@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import re
+import urllib.error
 import urllib.request
 import zipfile
 from datetime import date, datetime, timedelta, timezone
@@ -13,8 +14,8 @@ from html import unescape
 
 UTC = timezone.utc
 LIMIT = 90 * 86400
-HOSTS = {'www.tax.ny.gov', 'tax.illinois.gov', 'cdtfa.ca.gov', 'azdor.gov',
-         'dor.mo.gov', 'floridarevenue.com', 'www.streamlinedsalestax.org'}
+HOSTS = {'www2.census.gov', 'arsstc.org', 'www.tax.ny.gov', 'tax.illinois.gov', 'cdtfa.ca.gov', 'azdor.gov',
+         'dor.mo.gov', 'www.tax.virginia.gov', 'dor.wa.gov', 'floridarevenue.com', 'www.streamlinedsalestax.org'}
 
 
 def require(ok, message):
@@ -94,16 +95,21 @@ def pdf(data):
     return [p.extract_text(extraction_mode='layout') for p in doc.pages]
 
 
-def book(data):
+def book(data, name=None, columns=7, meta=None):
     from openpyxl import load_workbook
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         require(len(archive.infolist()) <= 100 and
                 sum(i.file_size for i in archive.infolist()) <= 12_000_000, 'Oversize workbook')
     wb = load_workbook(io.BytesIO(data), read_only=True, data_only=True, keep_links=False)
     try:
-        sheet = wb.active
-        require(len(wb.sheetnames) == 1 and sheet.max_row <= 15000, 'Unexpected workbook')
-        return list(sheet.iter_rows(max_col=7, values_only=True))
+        require(name in wb.sheetnames if name else len(wb.sheetnames) == 1, 'Unexpected workbook')
+        if meta is not None:
+            modified = wb.properties.modified
+            require(modified and modified.tzinfo is None, 'Missing workbook revision')
+            meta['updated'] = min(meta['updated'], stamp(modified.replace(tzinfo=UTC)))
+        sheet = wb[name] if name else wb.active
+        require(sheet.max_row <= 15000, 'Unexpected worksheet size')
+        return list(sheet.iter_rows(max_col=columns, values_only=True))
     finally:
         wb.close()
 
@@ -313,80 +319,112 @@ def florida(today, groups):
         yield period(date(year, 1, 1), date(year + 1, 1, 1), [meta], groups, lambda c, t: rates.get(c))
 
 
-def sst_rows(data, zipped, limit):
-    if not zipped:
-        yield from data.decode('ascii').splitlines()
+def virginia(today, groups, counties, blocked):
+    # The ST-1 schedule is a veto only. It may predate this year's publication.
+    from pypdf import PdfReader
+    root = 'https://www.tax.virginia.gov/sites/default/files/'
+    year = today.year
+    # An annual worksheet may be unavailable until late in the tax year.
+    # Never project last year's worksheet forward while waiting for it.
+    try:
+        data, meta = source(root + f'vatax-pdf/{year}-760py-instructions.pdf')
+    except urllib.error.HTTPError as exc:
+        if exc.code != 404:
+            raise
         return
-    with zipfile.ZipFile(io.BytesIO(data)) as archive:
-        entries = archive.infolist()
-        require(len(entries) == 1 and entries[0].filename.lower().endswith('.csv')
-                and entries[0].file_size <= limit, 'Invalid SST archive')
-        with archive.open(entries[0]) as stream:
-            for row in stream:
-                require(len(row) < 4096, 'SST line too long')
-                yield row.decode('latin1').rstrip('\r\n')
+    doc = PdfReader(io.BytesIO(data))
+    require(23 <= len(doc.pages) <= 80 and f'{year} Virginia Form 760PY' in doc.metadata.title,
+            'Unexpected VA instructions')
+    modified = doc.metadata.modification_date
+    require(modified and modified.tzinfo, 'Missing VA revision')
+    meta['updated'] = min(meta['updated'], stamp(modified))
+    column = '\n'.join(line[:58] for line in doc.pages[22].extract_text(extraction_mode='layout').splitlines())
+    rates, rate = {}, None
+    for line in column.splitlines():
+        match = re.match(r'^([\d.]+)% General Rate', line)
+        if match:
+            rate = ppm(match[1])
+        elif rate and '•' in line:
+            for locality in line.split('•')[1:]:
+                name = locality.strip()
+                if name.startswith('City of '):
+                    name = name[8:] + ' City'
+                require(name.endswith((' County', ' City')), 'Unexpected VA locality')
+                unique(rates, key(name.removesuffix(' County')), rate)
+    require(len(rates) == 39 and 'Apply in all other Virginia cities and counties' in column,
+            'Incomplete VA worksheet')
+    form, check = source(root + 'taxforms/sales-use-tax/any/st-1-any.pdf')
+    schedule = PdfReader(io.BytesIO(form))
+    require(len(schedule.pages) == 17, 'Unexpected VA schedule')
+    table = '\n'.join(p.extract_text(extraction_mode='layout') for p in schedule.pages[13:])
+    standing, by_fips = {}, {}
+    for fips, name, value in re.findall(r'^(51\d{3})\s+(.+?)\s+([\d.]+)%\s+1\.00%', table, re.M):
+        unique(by_fips, fips, ppm(value))
+        unique(standing, key(name.strip().removesuffix(' County')), ppm(value))
+    require(len(standing) == 133 and {n: v for n, v in standing.items() if v != rate} == rates,
+            'VA tables disagree')
+    meta['crossCheck'] = check
+    for county, _, zips in groups.values():
+        for z in zips:
+            if any(by_fips.get(code) != rates.get(county) for code in counties.get(z, ())):
+                blocked.add(z)
+    yield period(date(year, 1, 1), date(year + 1, 1, 1), [meta], groups, lambda c, t: rates.get(c))
 
 
-def sst_table(kind, state):
-    root = 'https://www.streamlinedsalestax.org/ratesandboundry/' + kind + '/'
-    listing = fetch(root)[0].decode()
-    names = re.findall(r'>(%s%s(20\d\d)Q([1-4])[A-Z]{3}\d{1,2}\.(?:csv|zip))<' % (state, kind[0]), listing)
-    require(len(names) == 1, 'Missing or ambiguous SST listing')
-    name, year, q = names[0]
-    data, meta = source(root + name, 55_000_000)
-    return date(int(year), int(q) * 3 - 2, 1), meta, sst_rows(data, name.endswith('zip'), 400_000_000)
-
-
-def streamlined(today, groups, state, fips):
-    start, rates_file, rows = sst_table('Rates', state)
-    other, boundaries_file, boundaries = sst_table('Boundary', state)
-    require(start == other, 'SST boundary and rate quarters differ')
-    until = next_month(start, 3)
-    first, last = start.strftime('%Y%m%d'), (until - timedelta(days=1)).strftime('%Y%m%d')
-    table = {}
-    for line in rows:
-        code, kind, area, sales, _, _, _, since, through = line.split(',')
-        require(code == fips and since.isdigit() and through.isdigit(), 'SST rate schema changed')
-        if since <= first and through >= last:
-            unique(table, (kind, area), ppm(sales, 1000000))
-    require(('45', fips) in table, 'Missing SST state rate')
-    wanted = {zip_code for _, _, zips in groups.values() for zip_code in zips}
-    by_zip, partial = {}, set()
-    for line in boundaries:
-        row = line.split(',')
-        require(len(row) == 89 and row[22] == row[23] == fips and row[0] in ('A', '4', 'Z')
-                and row[1].isdigit() and row[2].isdigit(), 'SST boundary schema changed')
-        if row[1] > last or row[2] < first:
-            continue
-        if row[0] == 'A':
-            require(len(row[15]) == 5 and row[15].isdigit(), 'Invalid address ZIP')
-            if row[15] in wanted:
-                partial.add(row[15])
-            continue
-        lo, hi = row[17], row[19]
-        require(len(lo) == len(hi) == 5 and lo.isdigit() and hi.isdigit() and lo <= hi, 'Bad ZIP range')
-        for z in wanted:
-            if not lo <= z <= hi:
-                continue
-            if (row[0] != 'Z' or row[1] > first or row[2] < last or z in by_zip or
-                    row[18] or row[20] or any(row[26:29] + row[32:])):
-                partial.add(z)
-                continue
-            ids = [('45', fips), ('00', row[24])]
-            if row[25]:
-                ids.append(('01', row[25]))
-            if any(row[29:32]):
-                require(row[29] == 'ST' and row[31] == '63', 'Unsupported SST district')
-                ids.append(('63', row[30]))
-            if all(i in table for i in ids):
-                by_zip[z] = sum(table[i] for i in ids)
+def alaska_zips(sheet, general, caps, start):
+    require(len(sheet) >= 150 and sheet[0][11:13] == ('totalsalestax', 'effectivedate') and
+            general[3][1] == 'Borough Tax Rate' and caps[0][1] == 'Tax cap (Y/N)', 'AK schema changed')
+    # All cap categories must permit the Worker's conservative $500 subtotal ceiling.
+    thresholds = {}
+    for area, flag, title, price, maximum, *_ in caps[1:]:
+        if area:
+            name = key(area.strip().removesuffix(' of'))
+            if flag == 'N' and maximum == 'No Maximum':
+                limit = float('inf')
+            elif flag == 'Y' and isinstance(price, (int, float)) and price >= 500 and isinstance(maximum, (int, float)):
+                limit = maximum
             else:
-                partial.add(z)
-    result = {}
-    for group, (_, _, zips) in groups.items():
-        totals = {by_zip.get(z) for z in zips}
-        if not partial.intersection(zips) and len(totals) == 1 and None not in totals:
-            total = totals.pop()
-            if total > table['45', fips]:
-                result[group] = [total]
-    yield start, until, [rates_file, boundaries_file], result
+                limit = 0
+            unique(thresholds.setdefault(name, {}), key(title or ''), limit)
+    required = {'ISTHEREASALESTAXCAPONASINGLEITEM', 'ISTHEREASALESTAXCAPONATRANSACTION',
+                'ISTHEREASALESTAXCAPONASINGLESERVICE', 'VEHICLESALE'}
+    allowed = {}
+    for name, base, code, _, collecting, effective, city, *_ in general[4:]:
+        if city or not code or not isinstance(collecting, datetime) or not isinstance(effective, datetime):
+            continue
+        rules = thresholds.get(key(name), {})
+        if rules.keys() == required and min(rules.values()) >= 500 * base and max(collecting, effective).date() <= start:
+            borough = key(name.split(',')[0].removesuffix(' Borough'))
+            unique(allowed, code, (borough, ppm(str(base), 1000000), effective))
+    result, blocked = {}, set()
+    for z, state, borough, code, _, city, inside, base, county, municipal, local, total, effective in sheet[1:]:
+        z = str(z)
+        require(re.fullmatch('[0-9]{5}', z) and state == 'AK', 'Invalid AK ZIP')
+        rate = ppm(str(total))
+        if (inside or city or base != 0 or municipal != 0 or local != 0 or county != total or
+                not rate or allowed.get(code) != (key(borough), rate, effective) or
+                result.setdefault(z, (code, rate)) != (code, rate)):
+            blocked.add(z)
+    return {'z' + z: [rate] for z, (_, rate) in result.items() if z not in blocked}
+
+
+def alaska(today, groups):
+    page = fetch('https://arsstc.org/business-sellers/tax-rates/')[0].decode()
+    root = r'https://arsstc\.org/wp-content/uploads/\d{4}/\d\d/'
+    for start in (today.replace(day=1), next_month(today)):
+        label = f'{start.month}-1-'
+        urls = []
+        for name in ('ARSSTC-Sales-Tax-Rate-Sheet-' + label + start.strftime('%y'),
+                     'ARRSTC-Sales-Tax-Rate-Sheet-with-Zip-Codes-' + label + str(start.year)):
+            urls.extend(set(re.findall(r'href="(' + root + name + r'\.xlsx)"', page)))
+        if not urls:
+            require('Sales-Tax-Rate-Sheet-with-Zip-Codes-' in page, 'Missing Alaska listing')
+            continue
+        require(len(urls) == 2, 'Missing paired Alaska rate sheets')
+        general, rates_meta = source(urls[0])
+        zips, zip_meta = source(urls[1])
+        for meta in (rates_meta, zip_meta):
+            meta['updated'] = min(meta['updated'], stamp(midnight(start)))
+        rates = alaska_zips(book(zips, 'Generals Remote Sales Tax', 13, zip_meta),
+                            book(general, 'General Remote Sales Tax', meta=rates_meta), book(general, 'Tax Caps'), start)
+        yield start, next_month(start), [rates_meta, zip_meta], {k: v for k, v in rates.items() if k in groups}
