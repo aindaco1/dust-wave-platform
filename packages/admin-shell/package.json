@@ -1,8 +1,10 @@
 {
   "name": "@dustwave/admin-shell",
-  "version": "0.34.0",
+  "version": "0.35.0",
   "type": "module",
   "exports": {
+    "./card-statement-browser": "./src/card-statement-browser.js",
+    "./card-statement.scss": "./src/_card-statement.scss",
     "./appearance.css": "./src/appearance.css",
     "./appearance-browser": "./src/appearance-browser.js",
     "./api-client": {

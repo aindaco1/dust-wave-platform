@@ -18,6 +18,21 @@ The product supplies a synchronous formatter, handles empty or invalid values,
 and checks uniqueness before saving. Formatter errors propagate to the caller
 or browser event handler. The helper never changes the source or saves data.
 
+## Card statement field
+
+Load `worker-core/card-statement-browser` and then `admin-shell/card-statement-browser`
+as classic scripts. Neither makes a request. Call
+`DustWaveCardStatementField.mount(parent, input, rules, { t })` with a labeled
+text input with a unique ID and the authorized Worker's `cardStatementSettings`
+result. The helper appends the input, a polite text preview and a count.
+For a title-derived default, pass `title` alongside `t` and dispatch a
+`statement-title` CustomEvent with the edited title in `detail` on that input.
+An explicit name survives title changes. The optional translator receives
+a key and English fallback. Keep the `%{used}` and `%{max}` placeholders.
+Use the optional `dustwave-card-statement` Sass mixin with the consumer's
+font size and error color. Check validity before saving and repeat validation
+in the Worker. The control owns no settings storage or authorization.
+
 ## Field help
 
 Load `@dustwave/admin-shell/field-help-browser` before the dashboard. Mount once per

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.99.0 - 2026-12-28
+
+- Worker Core 0.29.0 adds optional card statement rules, a bounded Stripe prefix lookup and per-charge suffix fields. Admin Shell 0.35.0 adds a matching live preview and character counter. Existing Stripe clients keep their original behavior.
+
 ## 0.98.0 - 2026-12-27
 
 - Tax Core 0.6.0 checks 19 state sources. Whole-ZIP estimates require matching general rates and consistent boundaries. State calendars, source dates, local limits and geographic exclusions preserve regional fallback.

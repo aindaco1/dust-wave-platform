@@ -1,0 +1,17 @@
+@mixin dustwave-card-statement($font-size, $error-color) {
+  .admin-settings__statement {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin-top: 6px;
+    font-size: $font-size;
+    text-transform: none;
+
+    > :last-child {
+      flex-basis: 100%;
+      color: $error-color;
+    }
+  }
+}
