@@ -38,7 +38,7 @@ a [scheduled digest preview](examples/recipes/scheduled-digest/) or a
 
 | Package | Purpose and reference | Version |
 |---|---|---|
-| `@dustwave/admin-shell` | [Admin clients, appearance controls, field help, setup cards, editors and share assets](packages/admin-shell/README.md) | `0.34.0`|
+| `@dustwave/admin-shell` | [Admin clients, appearance controls, field help, card statement previews, setup cards, editors and share assets](packages/admin-shell/README.md) | `0.35.0`|
 | `@dustwave/build-core` | [Generated asset minification and offline posters](packages/build-core/README.md) | `0.3.0`|
 | `@dustwave/coupon-core` | [Coupon codes and discounts rounded to currency minor units](packages/coupon-core/README.md) | `0.1.0`|
 | `@dustwave/design-core` | [Compile-time Sass foundations, forms, layout, and components](packages/design-core/README.md) | `0.4.0`|
@@ -56,7 +56,7 @@ a [scheduled digest preview](examples/recipes/scheduled-digest/) or a
 | `@dustwave/tax-core` | [Address checks, tax calculations, reviewed ZIP rates and provider transport](packages/tax-core/README.md) | `0.6.0`|
 | `@dustwave/test-core` | [Browser checks, documentation links, D1 fixtures, pin checks and advisory evaluation](packages/test-core/README.md) | `0.9.0`|
 | `@dustwave/timed-text` | [Transcript alignment, confidence, revisions, caption metrics and chapters](packages/timed-text/README.md) | `0.12.0`|
-| `@dustwave/worker-core` | [Worker HTTP, security, providers, sessions, logging, and outbox mechanics](packages/worker-core/README.md) | `0.28.0`|
+| `@dustwave/worker-core` | [Worker HTTP, security, providers, card statements, sessions, logging, and outbox mechanics](packages/worker-core/README.md) | `0.29.0`|
 
 ## Desktop and game starters
 

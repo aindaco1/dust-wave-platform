@@ -70,6 +70,41 @@ messages are whitespace-normalized and bounded. Consumers retain keys,
 idempotency construction, prices, products, settlement, reconciliation,
 webhook effects, retry scheduling, and deployment authority.
 
+## Card statement names
+
+Use `@dustwave/worker-core/card-statement` for optional Stripe card names.
+The consumer selects the Stripe account, names each charge and saves the final
+request parameters before the first attempt. The transport adds nothing on its own.
+
+```js
+// In an authorized editor request, using the same key and API version as checkout
+const prefix = await readCardPrefix(secret, { stripeVersion });
+const rules = cardStatementSettings(prefix, brand);
+const override = normalizeCardSuffix(input, rules.maxLength);
+
+// On a new charge, using published settings
+const suffix = publishedName || suggestCardName(title, rules.fallback);
+const params = { ...payment, ...cardStatementFields(suffix) };
+```
+
+A store with a fixed name can use `cardStatementFields(publishedName)` alone.
+A blank name then leaves the account default intact. For title-based names,
+`suggestCardName` folds accents, keeps letters and digits, adds the short brand
+if it fits, and uses the fallback for titles without letters. The default
+limit of 10 works with any prefix. Build the fallback at charge time with
+`cardStatementSettings('', brand).fallback`. Charges need no account request.
+
+[Stripe](https://docs.stripe.com/get-started/account/statement-descriptors)
+allows 22 characters including the prefix and `* `. The optional editor read
+returns only the shortened prefix or the first ten characters of the static
+descriptor. A missing key, denied request, invalid response or timeout (1.5 s)
+returns an empty prefix and the editor uses 10 characters. Nothing is cached.
+`normalizeCardSuffix` returns uppercase text, an empty string to clear or
+`null` for invalid input. Reject invalid edits on the server before publication.
+`cardStatementFields` omits empty or malformed names. Attach the resulting
+fields to a PaymentIntent or payment-mode Checkout's `payment_intent_data`.
+Leave setup requests unchanged. Reuse saved parameters on retries.
+
 ## Resend webhook mechanics
 
 The Resend entry verifies bounded Svix webhook IDs, integer timestamps,

@@ -1,6 +1,6 @@
 {
   "name": "@dustwave/worker-core",
-  "version": "0.28.0",
+  "version": "0.29.0",
   "type": "module",
   "exports": {
     "./platform-tip": {
@@ -52,6 +52,8 @@
       "types": "./src/session-security.d.ts",
       "default": "./src/session-security.js"
     },
+    "./card-statement": "./src/card-statement.js",
+    "./card-statement-browser": "./src/card-statement-browser.js",
     "./stripe": "./src/stripe.js",
     "./timezones": {
       "types": "./src/timezones.d.ts",
