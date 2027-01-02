@@ -1,6 +1,6 @@
 {
   "name": "@dustwave/worker-core",
-  "version": "0.29.0",
+  "version": "0.30.0",
   "type": "module",
   "exports": {
     "./platform-tip": {
@@ -91,6 +91,18 @@
     "./campaign-channel": {
       "types": "./src/campaign-channel.d.ts",
       "default": "./src/campaign-channel.js"
+    },
+    "./passkey-session": {
+      "types": "./src/passkey-session.d.ts",
+      "default": "./src/passkey-session.js"
+    },
+    "./passkey-d1": {
+      "types": "./src/passkey-d1.d.ts",
+      "default": "./src/passkey-d1.js"
+    },
+    "./passkey-browser": {
+      "types": "./src/passkey-browser.d.ts",
+      "default": "./src/passkey-browser.js"
     },
     "./passwordless": "./src/passwordless.js"
   },

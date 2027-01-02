@@ -22,6 +22,7 @@ the packages the project needs. There is no shared application runtime.
 | Admin fetch, tabs, dirty controls, navigation guard, Turnstile sizing | `admin-shell/api-client`, `tabs`, `dirty-controls`, `unsaved-changes`, `turnstile` (TypeScript declarations included) | Routes, CSRF token source, dirty state, confirmation text, storage availability, styling |
 | Validate incoming request bodies | `worker-core/request-validation` | Body budget, schema, authorization, route response |
 | Bound upstream response bytes or JSON | `worker-core/response-body` | Response budget and schema; upstream transport |
+| App-local passkeys, independent sign-out and tab locking | [Worker Core](../packages/worker-core/README.md#independent-passkey-sessions) entries `passkey-session`, `passkey-d1` and `passkey-browser` | Verified identities, dedicated app origin and storage, approved enrollment, WebAuthn dependencies, UI, recovery and deployment |
 | Hash text or bytes, compare text digests | `worker-core/crypto` | Encoding choice and authorization policy; synchronous empty-token rejection remains separate |
 | Card statement names | `worker-core/card-statement` and `admin-shell/card-statement-browser` | Account key, title or store policy, copy, publication, frozen retry parameters and charging |
 | Provider transport, headers and outbox state | `worker-core/provider-fetch`, `github`, `resend`, `email`, `outbox` | Credentials, delivery policy, records, retries and deployment |

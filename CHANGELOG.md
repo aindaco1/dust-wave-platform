@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.100.0 - 2027-01-01
+
+- Worker Core 0.30.0 adds independent passkey sessions with one-use enrollment approvals, an optional D1 store and browser helpers for app-local sign-out. Consumers provide their WebAuthn library and own identity, routing, data and recovery. Existing passwordless and browser-proof exports are unchanged.
+
 ## 0.99.0 - 2026-12-28
 
 - Worker Core 0.29.0 adds optional card statement rules, a bounded Stripe prefix lookup and per-charge suffix fields. Admin Shell 0.35.0 adds a matching live preview and character counter. Existing Stripe clients keep their original behavior.
