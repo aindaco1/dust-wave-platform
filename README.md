@@ -56,7 +56,7 @@ a [scheduled digest preview](examples/recipes/scheduled-digest/) or a
 | `@dustwave/tax-core` | [Address checks, tax calculations, reviewed ZIP rates and provider transport](packages/tax-core/README.md) | `0.6.0`|
 | `@dustwave/test-core` | [Browser checks, documentation links, D1 fixtures, pin checks and advisory evaluation](packages/test-core/README.md) | `0.9.0`|
 | `@dustwave/timed-text` | [Transcript alignment, confidence, revisions, caption metrics and chapters](packages/timed-text/README.md) | `0.12.0`|
-| `@dustwave/worker-core` | [Worker HTTP, security, providers, card statements, sessions, logging, and outbox mechanics](packages/worker-core/README.md) | `0.29.0`|
+| `@dustwave/worker-core` | [Worker HTTP, security, providers, card statements, sessions, passkeys, logging, and outbox mechanics](packages/worker-core/README.md) | `0.30.0`|
 
 ## Desktop and game starters
 

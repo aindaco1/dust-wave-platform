@@ -263,6 +263,117 @@ The standalone `browser-proof` entry uses Web Crypto. Persist the result of `cre
 
 The application must bind each challenge to the session and operation, enforce a short expiry and consume it atomically once. Never permit a cookie alone to replace a key or bypass verification. Require fresh authentication after key loss. This protects against cookie copying. Same-origin script compromise or control of the original browser can still use the key.
 
+## Independent passkey sessions
+
+Use this for a web app with an existing trusted identity check. A valid outer
+identity alone leaves the app locked. Signing out revokes the current browser's
+app session. The module has no identity-provider logout URL. Keep a separate,
+explicitly confirmed all-app action in the product if needed.
+
+Each app should have a dedicated HTTPS hostname, unique `__Host-` cookie name,
+browser scope and isolated store. The WebAuthn relying party is the exact
+configured hostname. A path on a shared origin is not an isolation boundary.
+Use a stable opaque SHA-256 hex owner ID, scoped to the app. Preserve the
+original ID when adopting existing credentials. Verify identity, membership
+and authorization on every request before constructing a session. Do not
+trust a browser-supplied account ID, RP ID, origin or database prefix.
+
+### Worker setup
+
+Use the consumer's pinned [SimpleWebAuthn server](https://simplewebauthn.dev/docs/packages/server)
+and browser packages. These optional entries accept the library functions by
+injection. The package adds no dependency to other Workers. Example for a
+fictional project using D1 and a previously authenticated user:
+
+```js
+import * as webauthn from '@simplewebauthn/server';
+import { createPasskeySession } from '@dustwave/worker-core/passkey-session';
+import { createD1PasskeyStore } from '@dustwave/worker-core/passkey-d1';
+
+function sessionFor(env, verifiedUser) {
+  return createPasskeySession({
+    origin: 'https://studio.example', rpName: 'Studio',
+    ownerHash: verifiedUser.appUserHash, userName: verifiedUser.displayName,
+    cookieName: '__Host-studio', sessionSeconds: 43200,
+    store: createD1PasskeyStore(env.DB, 'studio'), webauthn
+  });
+}
+```
+
+1. Generate a reviewed migration once using `passkeySchema('studio')` from
+   `passkey-d1`. Keep the SQL, database, foreign keys and backups in the
+   application. The module never runs migrations. A different store can implement
+   [PasskeyStore](src/passkey-session.d.ts). Consume challenges atomically, check
+   expiry on the server, compare and update counters, and revoke sessions on key deletion.
+2. Mount only the following operations under an app-owned path. Pass the original
+   Web Request and the listed action to `sessionFor(env, user).handle(request, action)`.
+   Return its Response intact, preserving separate Set-Cookie headers.
+   Apply no-store, rate limits, body limits, same-origin and CSRF checks at the app boundary.
+   Keep session endpoints outside the passkey lock and behind the identity check.
+3. On every private API, file or server-rendered page, require a non-null
+   `await sessionFor(env, user).expiry(request)` after verifying the identity.
+   A missing, ambiguous, stale or revoked session cannot open the app. Storage or
+   configuration failures must keep it closed. Return a generic error. Never
+   log request bodies, cookie values, approval codes, SQL bindings or credentials.
+
+| HTTP request relative to the session mount | Action | Result |
+| --- | --- | --- |
+| GET / | `status` | setup, pending, approved, locked, or open with Unix expiry in seconds |
+| POST /pair | `pair` | Pending browser code valid for 15 minutes |
+| POST /register/options | `register/options` | Consume one approved enrollment |
+| POST /login/options | `login/options` | Begin authentication with this owner's registered keys |
+| POST /register/finish or /login/finish | `register/finish` or `login/finish` | Verify one response and rotate the app session, returning 204 |
+| POST /logout | `logout` | Remove the current session and pending proof, clear both cookies and return 204 |
+
+Writes require the configured Origin. HTTP localhost is for local tests.
+Challenges expire after three minutes and are consumed before verification.
+Verification requires user verification and binds the challenge, exact origin and
+RP ID. New credentials require a resident key. Sessions use Secure, HttpOnly,
+SameSite=Strict cookies for up to one day. Only digests of bearer values are
+stored. Denied operations return 403. Configuration, provider or storage errors
+can throw. Never fall back to the outer session.
+
+### Approval and recovery
+
+Keep the approval channel separate from the signed-in browser. After verifying
+the person and displayed code independently, an authorized operator can execute
+`passkeyApprovalSql('studio', code, verifiedUser.appUserHash)` from `passkey-d1`
+against that app's D1 and require exactly one changed row. Omit the owner hash
+only for a dedicated single-owner store. Expired or ambiguous codes grant
+nothing. No public route approves keys. Keep a backup passkey. Removing an
+owner's credential cascades to its sessions. Revoke pending approvals and
+recheck permissions during recovery.
+
+### Browser setup
+
+```js
+import { startAuthentication, startRegistration } from '@simplewebauthn/browser';
+import { createPasskeyClient } from '@dustwave/worker-core/passkey-browser';
+
+const client = createPasskeyClient({
+  scope: 'studio',
+  webauthn: { startAuthentication, startRegistration },
+  request: (path, body) => appJson('/session' + path, body)
+});
+const stop = client.watch(lockAndClearPrivateData);
+```
+
+The app supplies a same-origin JSON transport. Use GET with no body for status
+and POST with the supplied JSON for other calls. Include your CSRF header,
+reject redirects and non-success responses and accept 204 without JSON.
+Check `client.status()` on mount. Call `await client.authorize('pair')`, then
+check status to display the pending code. Recheck for approval before offering
+`authorize('register')`. Use `authorize('login')` on a user gesture for an
+existing key. Always check status again before showing private data.
+
+While open, use `client.watchOpen(expires, lockAndClearPrivateData, checkStatus)`
+to lock at expiry and recheck on resume. Both watchers return cleanup functions.
+On logout, lock the view and clear private state before awaiting
+`client.logout()`. Reject stale UI updates and keep the view locked on failure.
+Allow retry. Only after successful local logout may a separately requested
+global sign-out redirect to the trusted provider. Browser signals contain no
+session credential. They supplement server checks.
+
 ## Passwordless admin entry
 
 The `passwordless` entry expects an HTTPS origin, a `__Host-` cookie and application-owned timeouts, an async grant check and storage. Store keys are SHA-256 digests. Store `remove` must atomically return and delete one row. Recheck grants on each request. The application owns rate limiting, Turnstile verification, email transport, cleanup and database migrations. Configure an exact origin for the public login form. Challenge errors fail closed. The link request always returns the same accepted response for unknown and enrolled addresses. A failed send invalidates the link. No transport retry occurs. Exchange rejects expired or consumed links. Authorize every directory operation first. Only configured owners can list or modify accounts. Revoke current links and sessions when removing a grant.
